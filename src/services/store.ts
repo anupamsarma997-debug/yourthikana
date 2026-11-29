@@ -1232,14 +1232,19 @@ class DataStore {
       return { success: false, message: 'Permission denied: verified platform-owner account required.' };
     }
 
-    const prop = this.getPropertyById(id);
-    if (!prop) return { success: false, message: 'Property not found.' };
-    if (prop.status === 'hidden_expired' && status === 'active') {
-      return { success: false, message: 'This listing can be reactivated only after the monthly subscription payment is verified and approved.' };
-    }
     if (!db) return { success: false, message: 'Secure database is unavailable. No change was made.' };
 
     try {
+      // Read the latest Firestore record instead of relying on a possibly stale
+      // dashboard cache. This also lets the admin approve a pending listing
+      // immediately after it is submitted, even if the local listener is late.
+      const propertySnapshot = await getDoc(doc(db, 'properties', id));
+      if (!propertySnapshot.exists()) return { success: false, message: 'Property not found in the secure database.' };
+      const prop = normalizeProperty({ id: propertySnapshot.id, ...propertySnapshot.data() });
+      if (prop.status === 'hidden_expired' && status === 'active') {
+        return { success: false, message: 'This listing can be reactivated only after the monthly subscription payment is verified and approved.' };
+      }
+
       const update: Partial<Property> = { status };
       if (status === 'active' && (!prop.subscriptionTrialEndsAtTimestamp || !prop.subscriptionExpiresAtTimestamp)) {
         const now = new Date();
@@ -1278,13 +1283,16 @@ class DataStore {
         update.subscriptionExpiryDate = trialEnd.toISOString();
       }
       await setDoc(doc(db, 'properties', id), update, { merge: true });
-      Object.assign(prop, update);
+      const cachedIndex = this.properties.findIndex((item) => item.id === id);
+      if (cachedIndex >= 0) this.properties[cachedIndex] = { ...this.properties[cachedIndex], ...prop, ...update };
+      else this.properties.push({ ...prop, ...update });
+      this.persist();
       this.notify();
       return { success: true, message: `"${prop.title}" status changed to ${status}.` };
     } catch (err: any) {
       this.firestoreError = err?.message || String(err);
       this.notify();
-      return { success: false, message: 'Database rejected this change. The listing was not updated.' };
+      return { success: false, message: `Database rejected this change: ${err?.code || err?.message || 'unknown Firestore error'}. The listing was not updated.` };
     }
   }
 

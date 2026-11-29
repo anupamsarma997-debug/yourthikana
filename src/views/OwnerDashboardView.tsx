@@ -965,16 +965,17 @@ export const OwnerDashboardView: React.FC<OwnerDashboardViewProps> = ({
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-100 dark:bg-slate-800/80 p-3 rounded-2xl border border-slate-200 dark:border-slate-700">
             <div className="flex items-center gap-2">
               {auth?.currentUser?.emailVerified && auth.currentUser.email?.trim().toLowerCase() === 'anupamsarma997@gmail.com' && (
-              <button
-                onClick={() => setFilterMode('all')}
-                className={`px-3 py-1.5 rounded-xl text-xs font-black transition-all cursor-pointer ${
-                  filterMode === 'all'
-                    ? 'bg-slate-900 text-white dark:bg-emerald-500 dark:text-slate-950 shadow-sm'
-                    : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-slate-200'
-                }`}
-              >
-                🏢 All Platform Listings ({store.getProperties().length})
-              </button>
+                <button
+                  onClick={() => setFilterMode('all')}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-black transition-all cursor-pointer ${
+                    filterMode === 'all'
+                      ? 'bg-slate-900 text-white dark:bg-emerald-500 dark:text-slate-950 shadow-sm'
+                      : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-slate-200'
+                  }`}
+                >
+                  🏢 All Platform Listings ({store.getProperties().length})
+                </button>
+              )}
               {currentUser && (
                 <button
                   onClick={() => setFilterMode('my')}
@@ -987,7 +988,6 @@ export const OwnerDashboardView: React.FC<OwnerDashboardViewProps> = ({
                   👤 My Listings ({store.getPropertiesByOwner(currentUser.id).length})
                 </button>
               )}
-              {auth?.currentUser?.emailVerified && auth.currentUser.email?.trim().toLowerCase() === 'anupamsarma997@gmail.com' && </button>}
             </div>
             <span className="text-xs text-slate-500 font-semibold">
               Showing {properties.length} active property listings

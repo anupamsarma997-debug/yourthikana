@@ -41,7 +41,8 @@ export async function getFirebaseStorage(): Promise<any> {
   if (storage) return storage;
   if (!storagePromise) {
     storagePromise = import('firebase/storage').then(({ getStorage }) => {
-        return storage;
+      storage = getStorage(app);
+      return storage;
     }).catch((error) => {
       storagePromise = null;
       console.error('Firebase Storage lazy initialization failed:', error);

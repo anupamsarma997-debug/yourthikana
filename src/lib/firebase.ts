@@ -1,7 +1,6 @@
 import { initializeApp, getApps, getApp } from 'firebase/app';
 import { getFirestore, initializeFirestore } from 'firebase/firestore';
 import { getAuth, GoogleAuthProvider } from 'firebase/auth';
-import { getStorage } from 'firebase/storage';
 import { initializeAppCheck, ReCaptchaEnterpriseProvider, type AppCheck } from 'firebase/app-check';
 
 // Safely attempt to load firebase-applet-config.json if present
@@ -35,6 +34,23 @@ let app: any = null;
 let db: any = null;
 let auth: any = null;
 let storage: any = null;
+let storagePromise: Promise<any> | null = null;
+
+export async function getFirebaseStorage(): Promise<any> {
+  if (!app || !isFirebaseConfigured) return null;
+  if (storage) return storage;
+  if (!storagePromise) {
+    storagePromise = import('firebase/storage').then(({ getStorage }) => {
+      storage = getStorage(app);
+      return storage;
+    }).catch((error) => {
+      storagePromise = null;
+      console.error('Firebase Storage lazy initialization failed:', error);
+      return null;
+    });
+  }
+  return storagePromise;
+}
 let appCheck: AppCheck | null = null;
 let firebaseConfigError: string | null = null;
 
@@ -71,7 +87,6 @@ if (isFirebaseConfigured) {
       }
     }
     auth = getAuth(app);
-    storage = getStorage(app);
   } catch (e: any) {
     firebaseConfigError = e?.message || String(e);
     console.error('Firebase initialization error:', e);
@@ -123,11 +138,9 @@ export const checkFirebaseDiagnostics = (): FirebaseDiagnostic => {
   };
 };
 
-export { app, db, auth, storage, appCheck, firebaseConfigError };
+export { app, db, auth, appCheck, firebaseConfigError };
 export const googleProvider = new GoogleAuthProvider();
 googleProvider.setCustomParameters({
   prompt: 'select_account',
 });
 export default app;
-
-

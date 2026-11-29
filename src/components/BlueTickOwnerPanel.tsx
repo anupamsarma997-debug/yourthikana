@@ -1,8 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { collection, onSnapshot, query, serverTimestamp, setDoc, updateDoc, doc, where } from 'firebase/firestore';
-import { ref, uploadBytes } from 'firebase/storage';
+
 import { BadgeCheck, Clock3, CheckCircle2, Circle, ShieldCheck, Upload, MessageCircle, ArrowLeft, FileCheck2 } from 'lucide-react';
-import { auth, db, storage } from '../lib/firebase';
+import { auth, db, getFirebaseStorage } from '../lib/firebase';
 import { Property } from '../types';
 import { PaymentProofShare } from './PaymentProofShare';
 
@@ -89,13 +89,16 @@ export const BlueTickOwnerPanel: React.FC<{ properties: Property[]; selectedProp
 
   const uploadPropertyDocuments = async (application: Application) => {
     const user = auth?.currentUser;
-    if (!storage || !db || !user || user.uid !== uid) { setMessage('Sign in / Firebase Storage unavailable.'); return; }
+    if (!db || !user || user.uid !== uid) { setMessage('Sign in required.'); return; }
     if (!documentFiles.length) { setMessage('Property proof ke photo ya PDF select karein.'); return; }
     if (documentFiles.length > 5 || documentFiles.some(f => f.size <= 0 || f.size > 8 * 1024 * 1024 || !['image/jpeg','image/png','image/webp','application/pdf'].includes(f.type))) {
       setMessage('Maximum 5 files. Sirf JPG, PNG, WEBP ya PDF; har file 8 MB se kam honi chahiye.'); return;
     }
     setBusy(true); setMessage('');
     try {
+      const storage = await getFirebaseStorage();
+      if (!storage) throw new Error('Firebase Storage unavailable. Please retry.');
+      const { ref, uploadBytes } = await import('firebase/storage');
       for (const file of documentFiles) {
         const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
         const path = `verification-documents/${uid}/${application.id}/property-${Date.now()}-${safeName}`;

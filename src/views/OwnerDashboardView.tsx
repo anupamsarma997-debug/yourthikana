@@ -233,7 +233,7 @@ export const OwnerDashboardView: React.FC<OwnerDashboardViewProps> = ({
 }) => {
   const currentUser = store.getCurrentUser();
   const [properties, setProperties] = useState<Property[]>(
-    currentUser ? store.getPropertiesByOwner(currentUser.id) : store.getProperties()
+    currentUser ? store.getPropertiesByOwner(auth?.currentUser?.uid || currentUser.id) : []
   );
   const [enquiries, setEnquiries] = useState(store.getEnquiries());
 
@@ -408,11 +408,14 @@ export const OwnerDashboardView: React.FC<OwnerDashboardViewProps> = ({
   React.useEffect(() => {
     const refreshData = () => {
       const u = store.getCurrentUser();
-      const allProps = store.getProperties();
-      if (filterMode === 'my' && u) {
-        setProperties(store.getPropertiesByOwner(u.id));
+      const fbUid = auth?.currentUser?.uid;
+      const isPlatformAdmin = Boolean(auth?.currentUser?.emailVerified && auth.currentUser.email?.trim().toLowerCase() === 'anupamsarma997@gmail.com');
+      if (isPlatformAdmin && filterMode === 'all') {
+        setProperties(store.getProperties());
+      } else if (u || fbUid) {
+        setProperties(store.getPropertiesByOwner(fbUid || u!.id));
       } else {
-        setProperties(allProps);
+        setProperties([]);
       }
       setEnquiries(store.getEnquiries());
     };
@@ -769,7 +772,7 @@ export const OwnerDashboardView: React.FC<OwnerDashboardViewProps> = ({
           });
         }
 
-        setFilterMode('all');
+        setFilterMode('my');
         alert(`✅ Property "${newProp?.title || title}" submitted successfully!\n\nYour listing is saved and is waiting for admin approval. It will appear publicly only after it is approved.`);
       }
 
@@ -961,6 +964,7 @@ export const OwnerDashboardView: React.FC<OwnerDashboardViewProps> = ({
           {/* Filter Sub-Tabs Header */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-100 dark:bg-slate-800/80 p-3 rounded-2xl border border-slate-200 dark:border-slate-700">
             <div className="flex items-center gap-2">
+              {auth?.currentUser?.emailVerified && auth.currentUser.email?.trim().toLowerCase() === 'anupamsarma997@gmail.com' && (
               <button
                 onClick={() => setFilterMode('all')}
                 className={`px-3 py-1.5 rounded-xl text-xs font-black transition-all cursor-pointer ${
@@ -983,6 +987,7 @@ export const OwnerDashboardView: React.FC<OwnerDashboardViewProps> = ({
                   👤 My Listings ({store.getPropertiesByOwner(currentUser.id).length})
                 </button>
               )}
+              {auth?.currentUser?.emailVerified && auth.currentUser.email?.trim().toLowerCase() === 'anupamsarma997@gmail.com' && </button>}
             </div>
             <span className="text-xs text-slate-500 font-semibold">
               Showing {properties.length} active property listings

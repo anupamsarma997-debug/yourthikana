@@ -1,5 +1,4 @@
-import { ref, uploadBytesResumable, getDownloadURL, deleteObject } from 'firebase/storage';
-import { storage } from '../lib/firebase';
+import { getFirebaseStorage } from '../lib/firebase';
 import { supabase } from '../lib/supabase';
 
 const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
@@ -100,8 +99,10 @@ export async function uploadPropertyPhoto(
 
   if (onProgress) onProgress(20);
 
-  // 1. Primary: Try Firebase Storage (with a 3-second timeout race guard)
+  // 1. Primary: Load Firebase Storage only when a photo is actually uploaded.
+  const storage = await getFirebaseStorage();
   if (storage) {
+    const { ref, uploadBytesResumable, getDownloadURL } = await import('firebase/storage');
     try {
       if (onProgress) onProgress(35);
       const cleanFileName = file.name.replace(/[^a-zA-Z0-9.-]/g, '_');
@@ -194,10 +195,12 @@ export async function uploadPropertyPhoto(
 export async function deletePropertyPhoto(downloadUrl: string): Promise<void> {
   if (!downloadUrl) return;
 
-  if (storage && (downloadUrl.includes('firebasestorage.googleapis.com') || downloadUrl.includes('firebasestorage'))) {
+  if (downloadUrl.includes('firebasestorage.googleapis.com') || downloadUrl.includes('firebasestorage')) {
     try {
-      const photoRef = ref(storage, downloadUrl);
-      await deleteObject(photoRef);
+      const [storage, firebaseStorage] = await Promise.all([getFirebaseStorage(), import('firebase/storage')]);
+      if (!storage) return;
+      const photoRef = firebaseStorage.ref(storage, downloadUrl);
+      await firebaseStorage.deleteObject(photoRef);
     } catch (err: any) {
       console.warn(`Could not delete Firebase storage object:`, err?.message || err);
     }

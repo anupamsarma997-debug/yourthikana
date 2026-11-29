@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { collection, doc, getDoc, onSnapshot, writeBatch } from 'firebase/firestore';
-import { getDownloadURL, listAll, ref } from 'firebase/storage';
+
 import { BadgeCheck, CheckCircle2, MessageCircle, RefreshCw, XCircle, FileImage } from 'lucide-react';
-import { auth, db, storage } from '../lib/firebase';
+import { auth, db, getFirebaseStorage } from '../lib/firebase';
 
 type VerificationApplication = {
   id: string;
@@ -23,11 +23,14 @@ function EvidenceFiles({ application, onEvidenceCounts }: { application: Verific
   const [error, setError] = useState('');
   useEffect(() => {
     let active = true;
-    if (!storage) return;
-    const folder = ref(storage, `verification-documents/${application.ownerUid}/${application.id}`);
-    listAll(folder).then(async result => {
+    getFirebaseStorage().then(async storage => {
+      if (!storage || !active) return;
+      const { getDownloadURL, listAll, ref } = await import('firebase/storage');
+      const folder = ref(storage, `verification-documents/${application.ownerUid}/${application.id}`);
+      return listAll(folder).then(async result => {
       const items = await Promise.all(result.items.map(async item => ({ name: item.name, url: await getDownloadURL(item) })));
       if (active) { setFiles(items); onEvidenceCounts(application.id, { propertyDocs: items.filter(item => item.name.startsWith('property-')).length }); }
+      });
     }).catch(err => {
       console.error('Could not load private verification evidence:', err);
       if (active) { setError('Evidence list available nahi hai. Admin Storage permission check karein.'); onEvidenceCounts(application.id, { propertyDocs: 0 }); }

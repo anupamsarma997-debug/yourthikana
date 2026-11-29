@@ -87,7 +87,6 @@ if (isFirebaseConfigured) {
       }
     }
     auth = getAuth(app);
-    storage = getStorage(app);
   } catch (e: any) {
     firebaseConfigError = e?.message || String(e);
     console.error('Firebase initialization error:', e);
@@ -145,5 +144,3 @@ googleProvider.setCustomParameters({
   prompt: 'select_account',
 });
 export default app;
-
-

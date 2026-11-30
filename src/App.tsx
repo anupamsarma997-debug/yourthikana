@@ -57,8 +57,6 @@ export function App() {
     new URLSearchParams(window.location.search).get('propertyId') ||
     new URLSearchParams(window.location.search).get('property')
   ));
-    return Boolean(params.get('p') || params.get('propertyId') || params.get('property'));
-  }());
 
   // Restore the authenticated user's app role after refresh or reopening the website.
   // Firebase may keep the Google session while React state starts from the customer view.

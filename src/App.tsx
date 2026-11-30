@@ -50,6 +50,14 @@ export function App() {
   const [selectedProperty, setSelectedProperty] = useState<Property | null>(null);
   const [selectedCity, setSelectedCity] = useState<string>('All Locations');
 
+  // A QR/referral URL is a public customer landing page, even when the
+  // scanner's browser already has an owner/admin Firebase session.
+  const isQrLandingRef = React.useRef<boolean>(Boolean(
+    new URLSearchParams(window.location.search).get('p') ||
+    new URLSearchParams(window.location.search).get('propertyId') ||
+    new URLSearchParams(window.location.search).get('property')
+  ));
+
   // Restore the authenticated user's app role after refresh or reopening the website.
   // Firebase may keep the Google session while React state starts from the customer view.
   useEffect(() => {
@@ -57,6 +65,10 @@ export function App() {
     let active = true;
     const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
       if (!active) return;
+      if (isQrLandingRef.current) {
+        setCurrentRole('customer');
+        return;
+      }
       if (!firebaseUser) {
         setCurrentRole('customer');
         return;
@@ -239,6 +251,8 @@ export function App() {
         const refId = params.get('ref') || params.get('refId');
 
         if (propertyId) {
+          // Never expose the owner dashboard from a public property QR code.
+          setCurrentRole('customer');
           const found = store.getPropertyById(propertyId);
           if (found) {
             setSelectedProperty(found);

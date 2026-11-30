@@ -2,6 +2,7 @@ import React, { lazy, Suspense, useState, useEffect } from 'react';
 import { UserRole, Property, RoomType } from './types';
 import { store } from './services/store';
 import { auth } from './lib/firebase';
+import { onAuthStateChanged } from 'firebase/auth';
 import { AlertTriangle, Sparkles } from 'lucide-react';
 
 // Components
@@ -24,6 +25,47 @@ export function App() {
   const [currentView, setCurrentView] = useState<'home' | 'property-detail'>('home');
   const [selectedProperty, setSelectedProperty] = useState<Property | null>(null);
   const [selectedCity, setSelectedCity] = useState<string>('All Locations');
+
+  // Restore the authenticated user's app role after refresh or reopening the website.
+  // Firebase may keep the Google session while React state starts from the customer view.
+  useEffect(() => {
+    if (!auth) return;
+    let active = true;
+    const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
+      if (!active) return;
+      if (!firebaseUser) {
+        setCurrentRole('customer');
+        return;
+      }
+      try {
+        const profile = await store.loadFirebaseUserProfile(firebaseUser.uid);
+        if (!active) return;
+        if (!profile) {
+          store.firestoreError = 'You are signed in with Google, but your MyThikana profile could not be loaded. Your Google session has not been signed out.';
+          return;
+        }
+        if (profile.role === 'admin') {
+          const token = await firebaseUser.getIdTokenResult();
+          const verifiedAdmin = firebaseUser.emailVerified &&
+            (firebaseUser.email || '').trim().toLowerCase() === 'anupamsarma997@gmail.com' &&
+            token.signInProvider === 'google.com' &&
+            token.claims.email_verified === true;
+          setCurrentRole(verifiedAdmin ? 'admin' : 'owner');
+        } else {
+          setCurrentRole(profile.role === 'owner' ? 'owner' : 'customer');
+        }
+        setCurrentView('home');
+      } catch (error: any) {
+        if (active) {
+          store.firestoreError = error?.message || 'Could not restore your signed-in profile. Please refresh once.';
+        }
+      }
+    });
+    return () => {
+      active = false;
+      unsubscribe();
+    };
+  }, []);
 
   // Resolve direct city URLs (for example /guwahati) into the existing city filter.
   useEffect(() => {

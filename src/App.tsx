@@ -52,8 +52,11 @@ export function App() {
 
   // A QR/referral URL is a public customer landing page, even when the
   // scanner's browser already has an owner/admin Firebase session.
-  const isQrLandingRef = React.useRef<boolean>(() => {
-    const params = new URLSearchParams(window.location.search);
+  const isQrLandingRef = React.useRef<boolean>(Boolean(
+    new URLSearchParams(window.location.search).get('p') ||
+    new URLSearchParams(window.location.search).get('propertyId') ||
+    new URLSearchParams(window.location.search).get('property')
+  ));
     return Boolean(params.get('p') || params.get('propertyId') || params.get('property'));
   }());
 

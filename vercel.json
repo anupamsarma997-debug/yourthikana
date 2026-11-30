@@ -281,10 +281,6 @@
       "destination": "/seo-pages/sohra.html"
     },
     {
-      "source": "/assam",
-      "destination": "/seo-pages/assam.html"
-    },
-    {
       "source": "/arunachal-pradesh",
       "destination": "/seo-pages/arunachal-pradesh.html"
     },
@@ -315,6 +311,10 @@
     {
       "source": "/northeast-india",
       "destination": "/seo-pages/northeast-india.html"
+    },
+    {
+      "source": "/assam-guide",
+      "destination": "/seo-pages/assam-guide.html"
     }
   ],
   "headers": [
@@ -371,6 +371,13 @@
     {
       "path": "/api/cron/expire-subscriptions",
       "schedule": "0 0 * * *"
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/assam",
+      "destination": "/",
+      "permanent": true
     }
   ]
 }

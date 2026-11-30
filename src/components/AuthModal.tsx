@@ -107,57 +107,56 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       return;
     }
 
-    {
-      setIsLoading(true);
-      try {
-        // Keep Google authentication across refreshes and browser restarts.
-        await setPersistence(auth, browserLocalPersistence);
-        const res = await signInWithPopup(auth, googleProvider);
-        const gUser = res.user;
-        if (gUser.email) {
-          const loggedInUser = await store.loginOrRegisterWithGoogle({
-            email: gUser.email,
-            displayName: gUser.displayName || undefined,
-            photoURL: gUser.photoURL || undefined,
-            uid: gUser.uid,
-            desiredRole: role,
-          });
+    setIsLoading(true);
+    try {
+      // On Android, use a full-page redirect so Google authentication runs in
+      // the same browser context and can show the account chooser reliably.
+      await setPersistence(auth, browserLocalPersistence);
+      const isAndroid = typeof navigator !== 'undefined' && /Android/i.test(navigator.userAgent);
 
-          if (requiredOwnerId && loggedInUser.id !== requiredOwnerId && loggedInUser.role !== 'admin') {
-            setErrorMessage(`Permission Denied! Signed in as @${loggedInUser.username}, but this property belongs to @${targetPropertyOwner?.username || 'another host'}.`);
-            setIsLoading(false);
-            return;
-          }
-
-          if (onSuccessRole) onSuccessRole(loggedInUser.role);
-          alert(`🎉 Signed in successfully with Google!\n\nName: ${loggedInUser.name}\nEmail: ${loggedInUser.email}`);
-          onClose();
-          return;
-        }
-      } catch (err: any) {
-        console.warn('Google Popup Auth notice:', err?.code || err);
-        if (err?.code === 'auth/popup-closed-by-user') {
-          setErrorMessage('Sign in cancelled.');
-          setIsLoading(false);
-          return;
-        }
-        // If popup blocked or cancelled, try redirect
-        if (err?.code === 'auth/popup-blocked' || err?.code === 'auth/cancelled-popup-request') {
-          try {
-            setSuccessMessage('Redirecting to Google Sign-In...');
-            await setPersistence(auth, browserLocalPersistence);
-            await signInWithRedirect(auth, googleProvider);
-            return;
-          } catch (redErr: any) {
-            console.warn('Redirect auth failed:', redErr);
-            setErrorMessage(redErr?.message || 'Google sign-in could not be completed.');
-          }
-        } else {
-          setErrorMessage(err?.message || 'Google sign-in could not be completed.');
-        }
-      } finally {
-        setIsLoading(false);
+      if (isAndroid) {
+        await signInWithRedirect(auth, googleProvider);
+        return;
       }
+
+      const res = await signInWithPopup(auth, googleProvider);
+      const gUser = res.user;
+      if (gUser.email) {
+        const loggedInUser = await store.loginOrRegisterWithGoogle({
+          email: gUser.email,
+          displayName: gUser.displayName || undefined,
+          photoURL: gUser.photoURL || undefined,
+          uid: gUser.uid,
+          desiredRole: role,
+        });
+
+        if (requiredOwnerId && loggedInUser.id !== requiredOwnerId && loggedInUser.role !== 'admin') {
+          setErrorMessage(`Permission Denied! Signed in as @${loggedInUser.username}, but this property belongs to @${targetPropertyOwner?.username || 'another host'}.`);
+          return;
+        }
+
+        if (onSuccessRole) onSuccessRole(loggedInUser.role);
+        alert(`🎉 Signed in successfully with Google!\\n\\nName: ${loggedInUser.name}\\nEmail: ${loggedInUser.email}`);
+        onClose();
+      }
+    } catch (err: any) {
+      console.warn('Google Sign-In error:', err?.code || err);
+      if (err?.code === 'auth/popup-closed-by-user') {
+        setErrorMessage('Sign in cancelled.');
+      } else if (err?.code === 'auth/popup-blocked' || err?.code === 'auth/cancelled-popup-request') {
+        try {
+          setSuccessMessage('Redirecting to Google Sign-In...');
+          await signInWithRedirect(auth, googleProvider);
+          return;
+        } catch (redirectError: any) {
+          console.warn('Google redirect failed:', redirectError);
+          setErrorMessage(redirectError?.message || 'Google sign-in could not be completed.');
+        }
+      } else {
+        setErrorMessage(err?.message || 'Google sign-in could not be completed.');
+      }
+    } finally {
+      setIsLoading(false);
     }
 
   };

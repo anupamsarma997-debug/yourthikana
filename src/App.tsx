@@ -55,7 +55,7 @@ export function App() {
   const isQrLandingRef = React.useRef<boolean>(() => {
     const params = new URLSearchParams(window.location.search);
     return Boolean(params.get('p') || params.get('propertyId') || params.get('property'));
-  } as unknown as boolean);
+  }());
 
   // Restore the authenticated user's app role after refresh or reopening the website.
   // Firebase may keep the Google session while React state starts from the customer view.

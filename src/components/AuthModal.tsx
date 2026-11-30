@@ -3,7 +3,9 @@ import { store } from '../services/store';
 import { UserRole } from '../types';
 import { X, ShieldCheck, Mail, Lock, CheckCircle2, AlertCircle, RefreshCw, Send, UserCheck, KeyRound } from 'lucide-react';
 import { 
-  signInWithPopup, 
+  browserLocalPersistence,
+  setPersistence,
+  signInWithPopup,
   signInWithRedirect,
   getRedirectResult,
   createUserWithEmailAndPassword, 
@@ -108,6 +110,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     {
       setIsLoading(true);
       try {
+        // Keep Google authentication across refreshes and browser restarts.
+        await setPersistence(auth, browserLocalPersistence);
         const res = await signInWithPopup(auth, googleProvider);
         const gUser = res.user;
         if (gUser.email) {
@@ -141,6 +145,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         if (err?.code === 'auth/popup-blocked' || err?.code === 'auth/cancelled-popup-request') {
           try {
             setSuccessMessage('Redirecting to Google Sign-In...');
+            await setPersistence(auth, browserLocalPersistence);
             await signInWithRedirect(auth, googleProvider);
             return;
           } catch (redErr: any) {

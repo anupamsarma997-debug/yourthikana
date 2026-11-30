@@ -5,20 +5,44 @@ import { auth } from './lib/firebase';
 import { onAuthStateChanged } from 'firebase/auth';
 import { AlertTriangle, Sparkles } from 'lucide-react';
 
+// Recover once from stale or temporarily unavailable Vite chunks (common after a deploy).
+// A short session guard prevents an infinite reload loop if the chunk is genuinely missing.
+const lazyWithChunkRecovery = <T extends React.ComponentType<any>>(
+  importer: () => Promise<{ default: T }>
+) => lazy(async () => {
+  try {
+    return await importer();
+  } catch (error) {
+    try {
+      const key = 'thikana_lazy_chunk_retry_at';
+      const lastRetry = Number(sessionStorage.getItem(key) || 0);
+      if (!lastRetry || Date.now() - lastRetry > 60000) {
+        sessionStorage.setItem(key, String(Date.now()));
+        const retryUrl = new URL(window.location.href);
+        retryUrl.searchParams.set('__thikana_chunk_retry', String(Date.now()));
+        window.location.replace(retryUrl.toString());
+      }
+    } catch {
+      // If browser storage is unavailable, preserve the original error for the error boundary.
+    }
+    throw error;
+  }
+});
+
 // Components
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 // Load secondary views and dialogs only when a user needs them.
-const WhatsAppEnquiryModal = lazy(() => import('./components/WhatsAppEnquiryModal').then((m) => ({ default: m.WhatsAppEnquiryModal })));
-const PropertyGalleryModal = lazy(() => import('./components/PropertyGalleryModal').then((m) => ({ default: m.PropertyGalleryModal })));
-const AIAssistantModal = lazy(() => import('./components/AIAssistantModal').then((m) => ({ default: m.AIAssistantModal })));
-const AuthModal = lazy(() => import('./components/AuthModal').then((m) => ({ default: m.AuthModal })));
+const WhatsAppEnquiryModal = lazyWithChunkRecovery(() => import('./components/WhatsAppEnquiryModal').then((m) => ({ default: m.WhatsAppEnquiryModal })));
+const PropertyGalleryModal = lazyWithChunkRecovery(() => import('./components/PropertyGalleryModal').then((m) => ({ default: m.PropertyGalleryModal })));
+const AIAssistantModal = lazyWithChunkRecovery(() => import('./components/AIAssistantModal').then((m) => ({ default: m.AIAssistantModal })));
+const AuthModal = lazyWithChunkRecovery(() => import('./components/AuthModal').then((m) => ({ default: m.AuthModal })));
 
 // Dashboard and detail views are split into separate network chunks.
 import { CustomerHomeView } from './views/CustomerHomeView';
-const PropertyDetailView = lazy(() => import('./views/PropertyDetailView').then((m) => ({ default: m.PropertyDetailView })));
-const OwnerDashboardView = lazy(() => import('./views/OwnerDashboardView').then((m) => ({ default: m.OwnerDashboardView })));
-const AdminDashboardView = lazy(() => import('./views/AdminDashboardView').then((m) => ({ default: m.AdminDashboardView })));
+const PropertyDetailView = lazyWithChunkRecovery(() => import('./views/PropertyDetailView').then((m) => ({ default: m.PropertyDetailView })));
+const OwnerDashboardView = lazyWithChunkRecovery(() => import('./views/OwnerDashboardView').then((m) => ({ default: m.OwnerDashboardView })));
+const AdminDashboardView = lazyWithChunkRecovery(() => import('./views/AdminDashboardView').then((m) => ({ default: m.AdminDashboardView })));
 
 export function App() {
   const [currentRole, setCurrentRole] = useState<UserRole>('customer');

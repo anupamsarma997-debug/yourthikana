@@ -377,8 +377,7 @@
     {
       "source": "/assam",
       "destination": "/",
-      "permanent": true,
-      "statusCode": 301
+      "permanent": true
     }
   ]
 }

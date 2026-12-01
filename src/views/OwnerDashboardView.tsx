@@ -668,7 +668,7 @@ export const OwnerDashboardView: React.FC<OwnerDashboardViewProps> = ({
       'Property photos are intentionally NOT included.',
       'Keep the Property ID in this submission so the documents can be matched to the correct listing.',
     ];
-    const message = details.join('\\n');
+    const message = details.join('\n');
     window.location.assign(`https://wa.me/919101280465?text=${encodeURIComponent(message)}`);
   };
 

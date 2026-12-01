@@ -4,6 +4,7 @@ import { store } from './services/store';
 import { auth } from './lib/firebase';
 import { getRedirectResult, onAuthStateChanged } from 'firebase/auth';
 import { AlertTriangle, Sparkles } from 'lucide-react';
+import { INDIA_CITIES } from './data/indiaLocations';
 
 // Recover once from stale or temporarily unavailable Vite chunks (common after a deploy).
 // A short session guard prevents an infinite reload loop if the chunk is genuinely missing.
@@ -141,16 +142,7 @@ export function App() {
     const slug = window.location.pathname.replace(/^\/+|\/+$/g, '').toLowerCase();
     const params = new URLSearchParams(window.location.search);
     const requestedCity = params.get('city');
-    const cityNames = [
-      'Guwahati','Dibrugarh','Jorhat','Silchar','Tezpur','Tinsukia','Nagaon','Sivasagar','Dhubri','Diphu','North Lakhimpur','Bongaigaon','Kaziranga','Majuli Island',
-      'Itanagar','Naharlagun','Tawang','Ziro Valley','Pasighat','Bomdila','Tezu','Roing','Along (Aalo)','Changlang',
-      'Imphal','Thoubal','Bishnupur','Churachandpur','Ukhrul','Senapati',
-      'Shillong','Tura','Jowai','Nongpoh','Williamnagar','Baghmara','Cherrapunji (Sohra)','Dawki','Mawlynnong',
-      'Aizawl','Lunglei','Champhai','Kolasib','Serchhip','Saiha',
-      'Kohima','Dimapur','Mokokchung','Wokha','Tuensang','Mon','Phek','Zunheboto',
-      'Gangtok','Namchi','Gyalshing','Mangan','Pakyong','Singtam','Pelling','Ravangla',
-      'Agartala','Udaipur','Dharmanagar','Kailashahar','Belonia','Ambassa','Khowai'
-    ];
+    const cityNames = INDIA_CITIES;
     const normalize = (value: string) => value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
     const matchedCity = cityNames.find((city) => normalize(city) === slug);
     const queryCity = cityNames.find((city) => normalize(city) === normalize(requestedCity || ''));

@@ -1,6 +1,14 @@
 {
   "rewrites": [
     {
+      "source": "/api/private-documents/upload",
+      "destination": "/api/private-documents-upload"
+    },
+    {
+      "source": "/api/private-documents/:fileId",
+      "destination": "/api/private-documents-file?fileId=:fileId"
+    },
+    {
       "source": "/india",
       "destination": "/seo-pages/india.html"
     },

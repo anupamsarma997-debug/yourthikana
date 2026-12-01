@@ -41,7 +41,7 @@ function applicationData(overrides = {}) {
     status: 'awaiting_payment',
     paymentStatus: 'pending',
     paymentUtr: '',
-    proofSubmissionMethod: 'whatsapp_share',
+    proofSubmissionMethod: 'private_drive',
     proofStatus: 'awaiting_payment',
     submittedAt: Timestamp.now(),
     ...overrides,
@@ -107,7 +107,7 @@ test('owner can submit a valid UTR after creating a monthly subscription request
     paymentStatus: 'pending',
     paymentUtr: 'SUB12345678',
     paymentSubmittedAt: Timestamp.now(),
-    proofSubmissionMethod: 'whatsapp_share',
+    proofSubmissionMethod: 'private_drive',
     proofStatus: 'awaiting_manual_review',
   }));
 });
@@ -133,7 +133,7 @@ test('Search Boost UTR submission records WhatsApp manual review state', async (
     status: 'awaiting_payment',
     paymentStatus: 'pending',
     paymentUtr: '',
-    proofSubmissionMethod: 'whatsapp_share',
+    proofSubmissionMethod: 'private_drive',
     proofStatus: 'awaiting_payment',
     submittedAt: Timestamp.now(),
   });
@@ -142,7 +142,7 @@ test('Search Boost UTR submission records WhatsApp manual review state', async (
     paymentStatus: 'pending',
     paymentUtr: 'BOOST12345678',
     paymentSubmittedAt: Timestamp.now(),
-    proofSubmissionMethod: 'whatsapp_share',
+    proofSubmissionMethod: 'private_drive',
     proofStatus: 'awaiting_manual_review',
   }));
 });
@@ -156,7 +156,7 @@ test('another owner cannot create a Search Boost application for someone else pr
     status: 'awaiting_payment',
     paymentStatus: 'pending',
     paymentUtr: '',
-    proofSubmissionMethod: 'whatsapp_share',
+    proofSubmissionMethod: 'private_drive',
     proofStatus: 'awaiting_payment',
     submittedAt: Timestamp.now(),
   }));
@@ -166,7 +166,7 @@ test('only the verified platform admin can activate a paid subscription and writ
   const ownerDb = env.authenticatedContext('owner-1').firestore();
   const applicationRef = doc(ownerDb, 'subscriptionApplications', 'sub-admin-test');
   await setDoc(applicationRef, applicationData());
-  await assertSucceeds(updateDoc(applicationRef, { status: 'pending', paymentStatus: 'pending', paymentUtr: 'ADMIN12345678', paymentSubmittedAt: Timestamp.now(), proofSubmissionMethod: 'whatsapp_share', proofStatus: 'awaiting_manual_review' }));
+  await assertSucceeds(updateDoc(applicationRef, { status: 'pending', paymentStatus: 'pending', paymentUtr: 'ADMIN12345678', paymentSubmittedAt: Timestamp.now(), proofSubmissionMethod: 'private_drive', proofStatus: 'awaiting_manual_review' }));
   await assertFails(updateDoc(applicationRef, { status: 'approved', verifiedUntil: '2026-12-24T00:00:00.000Z' }));
   await assertFails(setDoc(doc(ownerDb, 'transactions', 'subscription-sub-admin-test'), { amount: 1000 }));
 
@@ -203,7 +203,7 @@ test('owner cannot self-verify or self-approve a monthly subscription payment', 
     paymentStatus: 'pending',
     paymentUtr: 'OWNER12345678',
     paymentSubmittedAt: Timestamp.now(),
-    proofSubmissionMethod: 'whatsapp_share',
+    proofSubmissionMethod: 'private_drive',
     proofStatus: 'awaiting_manual_review',
   }));
   await assertFails(updateDoc(applicationRef, { paymentStatus: 'verified' }));

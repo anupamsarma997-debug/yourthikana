@@ -29,6 +29,153 @@ async function configureServer() {
     });
   };
 
+
+  // Private Google Drive evidence API. Files stay in a private Drive folder;
+  // no public permission or direct Drive download URL is ever returned.
+  const readBearer = (req: express.Request) => {
+    const value = req.headers.authorization || '';
+    return value.startsWith('Bearer ') ? value.slice(7) : '';
+  };
+  const googleAccessToken = async (accountValue: string, scope: string) => {
+    const account = JSON.parse(accountValue) as { project_id?: string; client_email?: string; private_key?: string; token_uri?: string };
+    if (!account.client_email || !account.private_key) throw new Error('Google service account credentials are incomplete.');
+    const now = Math.floor(Date.now() / 1000);
+    const encode = (value: unknown) => Buffer.from(JSON.stringify(value)).toString('base64url');
+    const unsigned = [encode({ alg: 'RS256', typ: 'JWT' }), encode({
+      iss: account.client_email, scope, aud: account.token_uri || 'https://oauth2.googleapis.com/token',
+      iat: now, exp: now + 3600,
+    })].join('.');
+    const signer = createSign('RSA-SHA256'); signer.update(unsigned); signer.end();
+    const assertion = unsigned + '.' + signer.sign(account.private_key, 'base64url');
+    const response = await fetch(account.token_uri || 'https://oauth2.googleapis.com/token', {
+      method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer', assertion }),
+    });
+    if (!response.ok) throw new Error('Google service authorization failed.');
+    const payload = await response.json() as { access_token?: string };
+    if (!payload.access_token) throw new Error('Google service authorization returned no token.');
+    return { token: payload.access_token, account };
+  };
+  const verifyFirebaseUser = async (idToken: string) => {
+    const key = process.env.FIREBASE_WEB_API_KEY || process.env.VITE_FIREBASE_API_KEY;
+    if (!key || !idToken) throw new Error('Sign-in verification is not configured.');
+    const response = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${encodeURIComponent(key)}`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ idToken }),
+    });
+    if (!response.ok) throw new Error('Your session is invalid or expired.');
+    const payload = await response.json() as { users?: Array<{ localId?: string; email?: string; emailVerified?: boolean; providerUserInfo?: Array<{ providerId?: string }> }> };
+    const user = payload.users?.[0];
+    if (!user?.localId) throw new Error('Your account could not be verified.');
+    return { uid: user.localId, email: (user.email || '').trim().toLowerCase(), emailVerified: !!user.emailVerified,
+      google: !!user.providerUserInfo?.some(provider => provider.providerId === 'google.com') };
+  };
+  const requireDriveConfig = () => {
+    const serviceAccount = process.env.GOOGLE_DRIVE_SERVICE_ACCOUNT_JSON;
+    const folderId = process.env.GOOGLE_DRIVE_FOLDER_ID;
+    const firebaseAccount = process.env.FIREBASE_SERVICE_ACCOUNT;
+    if (!serviceAccount || !folderId || !firebaseAccount) throw new Error('Private document storage is not configured.');
+    return { serviceAccount, folderId, firebaseAccount };
+  };
+  const firestoreDocument = async (token: string, projectId: string, collectionName: string, documentId: string) => {
+    const url = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(projectId)}/databases/(default)/documents/${collectionName}/${encodeURIComponent(documentId)}`;
+    const response = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });
+    if (response.status === 404) return null;
+    if (!response.ok) throw new Error('Application ownership could not be checked.');
+    return await response.json() as { fields?: Record<string, any> };
+  };
+  const getStringField = (doc: { fields?: Record<string, any> } | null, key: string) => doc?.fields?.[key]?.stringValue || '';
+
+  app.post('/api/private-documents/upload', express.raw({ type: 'application/octet-stream', limit: '4mb' }), async (req, res) => {
+    try {
+      const user = await verifyFirebaseUser(readBearer(req));
+      if (!Buffer.isBuffer(req.body) || !req.body.length) return res.status(400).json({ error: 'Select a document first.' });
+      const { serviceAccount, folderId, firebaseAccount } = requireDriveConfig();
+      const collectionName = String(req.headers['x-application-collection'] || '');
+      const applicationId = String(req.headers['x-application-id'] || '');
+      const category = String(req.headers['x-document-category'] || '');
+      const fileName = String(req.headers['x-file-name'] || 'document').replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 120);
+      const mimeType = String(req.headers['x-file-mime'] || '');
+      const allowedCollections = ['properties', 'verificationApplications', 'searchBoostApplications', 'subscriptionApplications'];
+      const allowedTypes = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'];
+      if (!allowedCollections.includes(collectionName) || !/^[A-Za-z0-9_-]{8,160}$/.test(applicationId) ||
+          !['property_document', 'payment_screenshot'].includes(category) || !allowedTypes.includes(mimeType) ||
+          req.body.length > 4 * 1024 * 1024) return res.status(400).json({ error: 'Invalid file or application details. Maximum file size is 4 MB.' });
+      if (category === 'payment_screenshot' && mimeType === 'application/pdf') return res.status(400).json({ error: 'Payment screenshot must be an image.' });
+      const firebaseToken = await googleAccessToken(firebaseAccount, 'https://www.googleapis.com/auth/datastore');
+      const firebaseProject = firebaseToken.account.project_id;
+      if (!firebaseProject) return res.status(503).json({ error: 'Firebase project is not configured.' });
+      const application = await firestoreDocument(firebaseToken.token, firebaseProject, collectionName, applicationId);
+      if (!application || getStringField(application, 'ownerUid') !== user.uid) return res.status(403).json({ error: 'You do not own this application.' });
+      if (collectionName === 'properties' && !['pending', 'rejected'].includes(getStringField(application, 'status'))) return res.status(403).json({ error: 'Property documents can only be uploaded for a listing awaiting Admin review.' });
+      const drive = await googleAccessToken(serviceAccount, 'https://www.googleapis.com/auth/drive');
+      const boundary = 'thikana_' + Math.random().toString(16).slice(2);
+      const metadata = JSON.stringify({ name: `${category}-${Date.now()}-${fileName}`, mimeType,
+        parents: [folderId], appProperties: { applicationId, ownerUid: user.uid, collectionName, category } });
+      const body = Buffer.concat([
+        Buffer.from(`--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${metadata}\r\n--${boundary}\r\nContent-Type: ${mimeType}\r\n\r\n`),
+        req.body, Buffer.from(`\r\n--${boundary}--`),
+      ]);
+      const upload = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name,mimeType,size', {
+        method: 'POST', headers: { Authorization: `Bearer ${drive.token}`, 'Content-Type': `multipart/related; boundary=${boundary}` }, body,
+      });
+      if (!upload.ok) {
+        const detail = await upload.text();
+        console.error('Private Drive upload failed:', upload.status, detail.slice(0, 500));
+        return res.status(502).json({ error: 'Google Drive upload failed. Please try again.' });
+      }
+      const file = await upload.json() as { id?: string; name?: string; mimeType?: string; size?: string };
+      if (!file.id) return res.status(502).json({ error: 'Drive did not return a file reference.' });
+      return res.status(201).json({ fileId: file.id, name: file.name, mimeType: file.mimeType, size: file.size });
+    } catch (error: any) {
+      const message = error?.message || 'Private upload failed.';
+      return res.status(/session|account|sign-in|invalid/i.test(message) ? 401 : 503).json({ error: message });
+    }
+  });
+
+  app.get('/api/private-documents', async (req, res) => {
+    try {
+      const user = await verifyFirebaseUser(readBearer(req));
+      if (user.email !== 'anupamsarma997@gmail.com' || !user.emailVerified || !user.google)
+        return res.status(403).json({ error: 'Administrator access only.' });
+      const { serviceAccount, folderId } = requireDriveConfig();
+      const drive = await googleAccessToken(serviceAccount, 'https://www.googleapis.com/auth/drive');
+      const applicationId = String(req.query.applicationId || '');
+      const collectionName = String(req.query.collection || '');
+      if (!/^[A-Za-z0-9_-]{8,160}$/.test(applicationId) ||
+          !['properties', 'verificationApplications', 'searchBoostApplications', 'subscriptionApplications'].includes(collectionName))
+        return res.status(400).json({ error: 'Invalid application reference.' });
+      const q = `'${folderId}' in parents and appProperties has { key='applicationId' and value='${applicationId}' } and appProperties has { key='collectionName' and value='${collectionName}' } and trashed=false`;
+      const response = await fetch(`https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(q)}&fields=files(id,name,mimeType,size,createdTime,appProperties)&pageSize=50`, {
+        headers: { Authorization: `Bearer ${drive.token}` },
+      });
+      if (!response.ok) return res.status(502).json({ error: 'Private evidence list is unavailable.' });
+      const result = await response.json() as { files?: Array<{ id: string; name: string; mimeType: string; size?: string; createdTime?: string; appProperties?: Record<string,string> }> };
+      return res.json({ files: (result.files || []).map(file => ({ id: file.id, name: file.name, mimeType: file.mimeType, size: file.size, createdTime: file.createdTime, category: file.appProperties?.category })) });
+    } catch (error: any) { return res.status(401).json({ error: error?.message || 'Admin authentication failed.' }); }
+  });
+
+  app.get('/api/private-documents/:fileId', async (req, res) => {
+    try {
+      const user = await verifyFirebaseUser(readBearer(req));
+      if (user.email !== 'anupamsarma997@gmail.com' || !user.emailVerified || !user.google)
+        return res.status(403).json({ error: 'Administrator access only.' });
+      if (!/^[A-Za-z0-9_-]{10,200}$/.test(req.params.fileId)) return res.status(400).json({ error: 'Invalid file reference.' });
+      const { serviceAccount, folderId } = requireDriveConfig();
+      const drive = await googleAccessToken(serviceAccount, 'https://www.googleapis.com/auth/drive.readonly');
+      const metaResponse = await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(req.params.fileId)}?fields=id,name,mimeType,parents`, { headers: { Authorization: `Bearer ${drive.token}` } });
+      if (!metaResponse.ok) return res.status(404).json({ error: 'File not found.' });
+      const meta = await metaResponse.json() as { name?: string; mimeType?: string; parents?: string[] };
+      if (!meta.parents?.includes(folderId)) return res.status(403).json({ error: 'File is outside the private evidence folder.' });
+      const download = await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(req.params.fileId)}?alt=media`, { headers: { Authorization: `Bearer ${drive.token}` } });
+      if (!download.ok) return res.status(502).json({ error: 'Could not retrieve private file.' });
+      res.setHeader('Content-Type', meta.mimeType || 'application/octet-stream');
+      res.setHeader('Content-Disposition', `inline; filename="${(meta.name || 'document').replace(/["\\\\\r\n]/g, '_')}"`);
+      res.setHeader('Cache-Control', 'private, no-store');
+      const bytes = Buffer.from(await download.arrayBuffer());
+      return res.send(bytes);
+    } catch (error: any) { return res.status(401).json({ error: error?.message || 'Admin authentication failed.' }); }
+  });
+
   // Health API
   app.get('/api/health', (req, res) => {
     res.json({ status: 'ok', app: 'THIKANA Marketplace', time: new Date().toISOString() });

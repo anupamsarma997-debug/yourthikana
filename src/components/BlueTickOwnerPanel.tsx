@@ -1,8 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { collection, onSnapshot, query, serverTimestamp, setDoc, updateDoc, doc, where } from 'firebase/firestore';
-import { ref, uploadBytes } from 'firebase/storage';
 import { BadgeCheck, Clock3, CheckCircle2, Circle, ShieldCheck, Upload, MessageCircle, ArrowLeft, FileCheck2 } from 'lucide-react';
-import { auth, db, storage } from '../lib/firebase';
+import { auth, db } from '../lib/firebase';
+import { uploadPrivateDocument } from '../lib/privateDrive';
 import { Property } from '../types';
 import { PaymentProofShare } from './PaymentProofShare';
 
@@ -74,13 +74,13 @@ export const BlueTickOwnerPanel: React.FC<{ properties: Property[]; selectedProp
         ownerUid: user.uid, propertyId: property.id, propertyTitle: property.title,
         status: 'awaiting_payment', paymentStatus: 'not_submitted',
         documentCount: 0, documentPaths: [],
-        proofSubmissionMethod: 'whatsapp_share', proofStatus: 'awaiting_payment',
+        proofSubmissionMethod: 'private_drive', proofStatus: 'awaiting_payment',
         submittedAt: serverTimestamp(),
       });
       setPropertyId('');
       setDocumentFiles([]);
       setScreen('status');
-      setMessage('Application draft ban gaya. Pehle screenshot WhatsApp par bhejein aur UTR submit karein; property documents alag se upload karein.');
+      setMessage('Application draft ban gaya. Ab payment screenshot aur property documents is page par privately upload karein.');
     } catch (error: any) {
       console.error('Blue Tick submit failed:', error);
       setMessage(error?.message || 'Application submit nahi hui. Please retry karein.');
@@ -89,21 +89,19 @@ export const BlueTickOwnerPanel: React.FC<{ properties: Property[]; selectedProp
 
   const uploadPropertyDocuments = async (application: Application) => {
     const user = auth?.currentUser;
-    if (!storage || !db || !user || user.uid !== uid) { setMessage('Sign in / Firebase Storage unavailable.'); return; }
+    if (!db || !user || user.uid !== uid) { setMessage('Please sign in again.'); return; }
     if (!documentFiles.length) { setMessage('Property proof ke photo ya PDF select karein.'); return; }
-    if (documentFiles.length > 5 || documentFiles.some(f => f.size <= 0 || f.size > 8 * 1024 * 1024 || !['image/jpeg','image/png','image/webp','application/pdf'].includes(f.type))) {
-      setMessage('Maximum 5 files. Sirf JPG, PNG, WEBP ya PDF; har file 8 MB se kam honi chahiye.'); return;
+    if (documentFiles.length > 5 || documentFiles.some(f => f.size <= 0 || f.size > 4 * 1024 * 1024 || !['image/jpeg','image/png','image/webp','application/pdf'].includes(f.type))) {
+      setMessage('Maximum 5 files. Sirf JPG, PNG, WEBP ya PDF; har file 4 MB se kam honi chahiye.'); return;
     }
     setBusy(true); setMessage('');
     try {
       for (const file of documentFiles) {
-        const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
-        const path = `verification-documents/${uid}/${application.id}/property-${Date.now()}-${safeName}`;
-        await uploadBytes(ref(storage, path), file, { contentType: file.type });
+        await uploadPrivateDocument(file, 'verificationApplications', application.id, 'property_document');
       }
       await updateDoc(doc(db, 'verificationApplications', application.id), { proofStatus: 'documents_uploaded', documentsUploadedAt: serverTimestamp() });
       setDocumentFiles([]);
-      setMessage('Property documents securely upload ho gaye. Admin review karega. WhatsApp support se bhi contact kar sakte hain.');
+      setMessage('Property documents private Google Drive mein upload ho gaye. Sirf Admin unhe dekh aur download kar sakta hai.');
     } catch (error: any) {
       console.error('Property document upload failed:', error);
       setMessage(error?.message || 'Document upload fail hua. Storage rules / connection check karein.');
@@ -113,7 +111,7 @@ export const BlueTickOwnerPanel: React.FC<{ properties: Property[]; selectedProp
   const markPaymentSubmitted = async (application: Application, utr: string) => {
     if (!db || !auth?.currentUser || auth.currentUser.uid !== uid) throw new Error('Please sign in again.');
     await updateDoc(doc(db, 'verificationApplications', application.id), {
-      paymentUtr: utr, paymentSubmittedAt: serverTimestamp(), paymentStatus: 'pending', status: 'pending', proofSubmissionMethod: 'whatsapp_share', proofStatus: 'awaiting_manual_review',
+      paymentUtr: utr, paymentSubmittedAt: serverTimestamp(), paymentStatus: 'pending', status: 'pending', proofSubmissionMethod: 'private_drive', proofStatus: 'awaiting_manual_review',
     });
   };
 
@@ -174,9 +172,9 @@ export const BlueTickOwnerPanel: React.FC<{ properties: Property[]; selectedProp
                     {application.proofStatus === 'documents_uploaded' && <p className="text-xs text-[#5EEAD4]">Property documents uploaded.</p>}
                   </div>
                   {(application.paymentStatus === 'not_submitted' || application.paymentStatus === 'rejected') && (
-                    <PaymentProofShare amount={500} title="Blue Tick Verification" applicationId={application.id} propertyTitle={application.propertyTitle} onSubmitted={utr => markPaymentSubmitted(application, utr)} initialUtr={application.paymentUtr || ''} disabled={busy} />
+                    <PaymentProofShare amount={500} title="Blue Tick Verification" applicationId={application.id} applicationCollection="verificationApplications" propertyTitle={application.propertyTitle} onSubmitted={utr => markPaymentSubmitted(application, utr)} initialUtr={application.paymentUtr || ''} disabled={busy} />
                   )}
-                  {application.paymentStatus === 'pending' && <p className="rounded-xl bg-[#30250F] p-3 text-xs leading-5 text-[#FBBF24]">UTR submit ho gaya. WhatsApp screenshot aur bank-credit verification admin review mein hai.</p>}
+                  {application.paymentStatus === 'pending' && <p className="rounded-xl bg-[#30250F] p-3 text-xs leading-5 text-[#FBBF24]">UTR aur private screenshot submit ho gaye. Bank-credit verification admin review mein hai.</p>}
                 </>
               )}
 

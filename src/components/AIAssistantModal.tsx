@@ -286,7 +286,7 @@ Tell me where you want to travel, your budget, or who is travelling with you! *(
       {
         id: 'reset_' + Date.now(),
         sender: 'ai',
-        text: 'Search criteria reset. Tell me what kind of Northeast stay you are looking for!',
+        text: 'Search criteria reset. Tell me what kind of stay anywhere in India you are looking for!',
         timestamp: new Date()
       }
     ]);
@@ -412,8 +412,8 @@ Tell me where you want to travel, your budget, or who is travelling with you! *(
                   }}
                   className="w-full mt-0.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg px-2 py-1.5 text-xs text-slate-800 dark:text-slate-200 outline-none"
                 >
-                  <option value="">Any Northeast Destination</option>
-                  {POPULAR_DESTINATIONS.filter(d => d !== 'All Northeast').map(d => (
+                  <option value="">Any Indian Destination</option>
+                  {POPULAR_DESTINATIONS.filter(d => d !== 'All India').map(d => (
                     <option key={d} value={d}>{d}</option>
                   ))}
                 </select>

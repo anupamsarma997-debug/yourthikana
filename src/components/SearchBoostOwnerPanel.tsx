@@ -106,7 +106,7 @@ export const SearchBoostOwnerPanel: React.FC<{ properties: Property[]; selectedP
     await updateDoc(doc(db, 'searchBoostApplications', application.id), {
       paymentUtr: utrValue, paymentSubmittedAt: serverTimestamp(),
       status: 'pending', paymentStatus: 'pending',
-      proofSubmissionMethod: 'whatsapp_share', proofStatus: 'awaiting_manual_review',
+      proofSubmissionMethod: 'private_drive', proofStatus: 'awaiting_manual_review',
     });
     setScreen('status');
   };

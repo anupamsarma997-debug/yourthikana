@@ -136,6 +136,7 @@ export const MonthlySubscriptionAdminPanel: React.FC = () => {
           <div className="rounded-xl border border-slate-200 p-3 dark:border-slate-700 space-y-2">
             <p className="text-xs font-bold">Private payment evidence — Admin only</p>
             <PrivateDriveEvidence collection="subscriptionApplications" applicationId={application.id} />
+          </div>
           {(application.status === 'pending' || application.status === 'approved') && application.paymentStatus === 'pending' && <div className="space-y-2 rounded-xl bg-amber-50 p-3 dark:bg-amber-950/30">
             <label className="flex items-start gap-2 text-xs font-semibold"><input type="checkbox" checked={!!paymentChecked[application.id]} onChange={event => setPaymentChecked(old => ({ ...old, [application.id]: event.target.checked }))} />I checked the private payment screenshot and independently confirmed ₹1,000 credit in bank/UPI.</label>
             <div className="flex flex-wrap gap-2"><button type="button" disabled={busyId === application.id || !paymentChecked[application.id] || !application.paymentUtr} onClick={() => verifyPayment(application, true)} className="min-h-10 rounded-lg bg-emerald-600 px-3 text-xs font-bold text-white disabled:opacity-40">Confirm ₹1,000 bank credit</button><button type="button" disabled={busyId === application.id} onClick={() => verifyPayment(application, false)} className="min-h-10 rounded-lg bg-rose-600 px-3 text-xs font-bold text-white disabled:opacity-40">Reject payment</button></div>

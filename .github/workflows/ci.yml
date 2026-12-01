@@ -42,7 +42,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
       - name: Install isolated emulator test dependencies
         run: npm install --no-save --no-package-lock firebase@12.16.0 @firebase/rules-unit-testing firebase-tools
       - name: Run Firestore and Storage rules tests in emulators

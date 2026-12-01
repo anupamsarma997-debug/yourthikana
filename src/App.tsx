@@ -2,7 +2,7 @@ import React, { lazy, Suspense, useState, useEffect } from 'react';
 import { UserRole, Property, RoomType } from './types';
 import { store } from './services/store';
 import { auth } from './lib/firebase';
-import { onAuthStateChanged } from 'firebase/auth';
+import { getRedirectResult, onAuthStateChanged } from 'firebase/auth';
 import { AlertTriangle, Sparkles } from 'lucide-react';
 
 // Recover once from stale or temporarily unavailable Vite chunks (common after a deploy).
@@ -101,6 +101,39 @@ export function App() {
       active = false;
       unsubscribe();
     };
+  }, []);
+
+  // Complete Google redirect sign-in at app startup. The auth dialog is not
+  // mounted after the browser returns from Google's full-page redirect.
+  useEffect(() => {
+    if (!auth) return;
+    let active = true;
+    getRedirectResult(auth).then(async (result) => {
+      if (!active || !result?.user?.email) return;
+      const firebaseUser = result.user;
+      try {
+        const profile = await store.loginOrRegisterWithGoogle({
+          email: firebaseUser.email,
+          displayName: firebaseUser.displayName || undefined,
+          photoURL: firebaseUser.photoURL || undefined,
+          uid: firebaseUser.uid,
+          desiredRole: 'owner',
+        });
+        if (!active) return;
+        setCurrentRole(profile.role === 'admin' ? 'owner' : profile.role);
+        setCurrentView('home');
+      } catch (error: any) {
+        if (active) {
+          store.firestoreError = error?.message || 'Google sign-in completed, but your YourThikana profile could not be restored.';
+        }
+      }
+    }).catch((error: any) => {
+      // A missing redirect result is normal on ordinary page loads.
+      if (error?.code && error.code !== 'auth/no-auth-event') {
+        console.warn('Google redirect completion notice:', error);
+      }
+    });
+    return () => { active = false; };
   }, []);
 
   // Resolve direct city URLs (for example /guwahati) into the existing city filter.

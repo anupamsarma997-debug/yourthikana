@@ -41,6 +41,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   selectedCity,
 }) => {
   const [user, setUser] = useState<User | undefined>(store.getCurrentUser());
+  const [isAuthReady, setIsAuthReady] = useState(!auth);
   const [isVerifiedPlatformOwner, setIsVerifiedPlatformOwner] = useState(false);
   const [isDark, setIsDark] = useState<boolean>(store.getTheme());
   const [isMobileFrame, setIsMobileFrame] = useState<boolean>(store.getMobileFrame());
@@ -49,14 +50,41 @@ export const Navbar: React.FC<NavbarProps> = ({
   React.useEffect(() => {
     if (!auth) {
       setIsVerifiedPlatformOwner(false);
+      setIsAuthReady(true);
       return;
     }
-    return onAuthStateChanged(auth, (fbUser) => {
+
+    let active = true;
+    const unsubscribe = onAuthStateChanged(auth, async (fbUser) => {
+      if (!active) return;
+      setIsAuthReady(false);
       setIsVerifiedPlatformOwner(Boolean(
         fbUser?.emailVerified &&
         fbUser.email?.trim().toLowerCase() === 'anupamsarma997@gmail.com'
       ));
+
+      if (!fbUser) {
+        setUser(undefined);
+        setIsAuthReady(true);
+        return;
+      }
+
+      try {
+        // Firebase Auth is the source of truth after Android resumes or reloads.
+        // Restore the Firestore profile before showing a signed-out UI.
+        const profile = await store.loadFirebaseUserProfile(fbUser.uid);
+        if (active && profile) setUser(profile);
+      } catch (error) {
+        console.warn('Google session profile restore notice:', error);
+      } finally {
+        if (active) setIsAuthReady(true);
+      }
     });
+
+    return () => {
+      active = false;
+      unsubscribe();
+    };
   }, []);
 
   React.useEffect(() => {
@@ -261,6 +289,10 @@ export const Navbar: React.FC<NavbarProps> = ({
                     )}
                   </button>
                 </div>
+              ) : !isAuthReady ? (
+                <span className="min-h-11 inline-flex items-center px-3 text-xs font-semibold text-slate-500" role="status" aria-live="polite">
+                  Restoring…
+                </span>
               ) : (
                 <button
                   onClick={onOpenAuth}

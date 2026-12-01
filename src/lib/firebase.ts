@@ -1,6 +1,6 @@
 import { initializeApp, getApps, getApp } from 'firebase/app';
 import { getFirestore, initializeFirestore } from 'firebase/firestore';
-import { getAuth, GoogleAuthProvider } from 'firebase/auth';
+import { initializeAuth, getAuth, GoogleAuthProvider, indexedDBLocalPersistence, browserLocalPersistence, inMemoryPersistence } from 'firebase/auth';
 import { getStorage } from 'firebase/storage';
 import { initializeAppCheck, ReCaptchaEnterpriseProvider, type AppCheck } from 'firebase/app-check';
 
@@ -70,7 +70,20 @@ if (isFirebaseConfigured) {
         db = getFirestore(app);
       }
     }
-    auth = getAuth(app);
+    // Prefer durable IndexedDB persistence on mobile browsers, with localStorage
+    // and in-memory fallbacks for browsers where IndexedDB is unavailable.
+    try {
+      auth = initializeAuth(app, {
+        persistence: [indexedDBLocalPersistence, browserLocalPersistence, inMemoryPersistence],
+      });
+    } catch (authInitError: any) {
+      // HMR or another module may already have initialized Auth for this app.
+      if (authInitError?.code === 'auth/already-initialized') {
+        auth = getAuth(app);
+      } else {
+        throw authInitError;
+      }
+    }
     storage = getStorage(app);
   } catch (e: any) {
     firebaseConfigError = e?.message || String(e);

@@ -124,8 +124,8 @@ export const Navbar: React.FC<NavbarProps> = ({
     <header className="sticky top-0 z-40 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 transition-colors">
       {/* Top Banner Notice */}
       <div className="bg-gradient-to-r from-emerald-700 via-teal-700 to-emerald-800 text-white text-xs leading-4 py-2 px-3 sm:px-4 text-center font-semibold flex flex-wrap items-center justify-center gap-x-2 gap-y-1 shadow-inner">
-        <span className="bg-amber-400 text-slate-950 text-[10px] uppercase tracking-widest px-2 py-0.5 rounded-full font-extrabold">Northeast India</span>
-        <span>Connect directly with Assam, Meghalaya, Sikkim, Nagaland & Arunachal Homestay Hosts via WhatsApp! Zero middleman fees.</span>
+        <span className="bg-amber-400 text-slate-950 text-[10px] uppercase tracking-widest px-2 py-0.5 rounded-full font-extrabold">Across India</span>
+        <span>Connect directly with hotels, homestays, hostels, PGs and room owners across India via WhatsApp. Zero middleman fees.</span>
       </div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -146,7 +146,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     THIKANA
                   </span>
                   <span className="hidden sm:inline-flex text-[10px] bg-emerald-100 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300 font-bold px-1.5 py-0.5 rounded-md border border-emerald-300 dark:border-emerald-700">
-                    Northeast
+                    India-wide
                   </span>
                 </div>
                 <p className="hidden sm:block text-[10px] text-slate-500 dark:text-slate-400 font-medium">

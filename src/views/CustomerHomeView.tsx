@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { Property, RoomType } from '../types';
+import { INDIA_CITIES, INDIA_STATES } from '../data/indiaLocations';
 import { store } from '../services/store';
 import { PropertyCard } from '../components/PropertyCard';
 import { BannerSlider } from '../components/BannerSlider';
@@ -53,46 +54,8 @@ export const CustomerHomeView: React.FC<CustomerHomeViewProps> = ({
     });
   }, []);
 
-  // Major cities and destinations across all 8 Northeast states.
-  // These are search/filter options, not claims that THIKANA already has listings there.
-  const CITIES = [
-    'All Locations',
-    // Assam
-    'Guwahati', 'Dibrugarh', 'Jorhat', 'Silchar', 'Tezpur', 'Tinsukia',
-    'Nagaon', 'Sivasagar', 'Dhubri', 'Diphu', 'North Lakhimpur', 'Bongaigaon',
-    'Kaziranga', 'Majuli Island',
-    // Arunachal Pradesh
-    'Itanagar', 'Naharlagun', 'Tawang', 'Ziro Valley', 'Pasighat', 'Bomdila',
-    'Tezu', 'Roing', 'Along (Aalo)', 'Changlang',
-    // Manipur
-    'Imphal', 'Thoubal', 'Bishnupur', 'Churachandpur', 'Ukhrul', 'Senapati',
-    // Meghalaya
-    'Shillong', 'Tura', 'Jowai', 'Nongpoh', 'Williamnagar', 'Baghmara',
-    'Cherrapunji (Sohra)', 'Dawki', 'Mawlynnong',
-    // Mizoram
-    'Aizawl', 'Lunglei', 'Champhai', 'Kolasib', 'Serchhip', 'Saiha',
-    // Nagaland
-    'Kohima', 'Dimapur', 'Mokokchung', 'Wokha', 'Tuensang', 'Mon',
-    'Phek', 'Zunheboto',
-    // Sikkim
-    'Gangtok', 'Namchi', 'Gyalshing', 'Mangan', 'Pakyong', 'Singtam',
-    'Pelling', 'Ravangla',
-    // Tripura
-    'Agartala', 'Udaipur', 'Dharmanagar', 'Kailashahar', 'Belonia',
-    'Ambassa', 'Khowai'
-  ];
-
-  const NORTHEAST_STATES = [
-    'All States',
-    'Assam',
-    'Arunachal Pradesh',
-    'Manipur',
-    'Meghalaya',
-    'Mizoram',
-    'Nagaland',
-    'Sikkim',
-    'Tripura'
-  ];
+  // Nationwide search choices. Locations are filters, not claims of active listings.
+  const CITIES = INDIA_CITIES;
 
   const PRICE_RANGES = [
     { id: 'all', label: 'All Prices' },
@@ -266,15 +229,15 @@ export const CustomerHomeView: React.FC<CustomerHomeViewProps> = ({
         <div className="relative z-10 max-w-3xl mx-auto text-center space-y-4">
           <span className="inline-flex items-center gap-1.5 bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[11px] font-extrabold uppercase tracking-widest px-3 py-1 rounded-full">
             <Zap className="w-3.5 h-3.5 fill-emerald-400" />
-            Northeast India's Direct Homestay & Eco Stay Portal
+            India's Direct Stay Discovery Platform
           </span>
 
           <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight leading-tight">
-            Find Your <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 via-teal-300 to-amber-300">Northeast THIKANA</span>
+            Find Your <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 via-teal-300 to-amber-300">India-wide THIKANA</span>
           </h1>
 
           <p className="text-xs sm:text-sm text-slate-300 max-w-xl mx-auto">
-            Book directly on WhatsApp with local hosts across Assam, Meghalaya, Sikkim, Nagaland, Arunachal, Mizoram, Manipur & Tripura. Zero middleman fees!
+            Discover hotels, homestays, cottages, hostels, PGs and monthly rooms across India. Contact property owners directly on WhatsApp with zero middleman fees.
           </p>
 
           {/* Search Box Input Bar */}
@@ -287,7 +250,7 @@ export const CustomerHomeView: React.FC<CustomerHomeViewProps> = ({
                   id="thikana-destination-search"
                   type="search"
                   autoComplete="off"
-                  placeholder="Search by city (e.g. Kaziranga, Shillong, Tawang), stay name, or state..."
+                  placeholder="Search any Indian city, state, property name or destination..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   className="w-full text-slate-900 dark:text-white placeholder-slate-400 text-xs sm:text-sm font-medium bg-transparent outline-none"
@@ -393,19 +356,14 @@ export const CustomerHomeView: React.FC<CustomerHomeViewProps> = ({
           {/* State Filter Pills Bar */}
           <div className="flex items-center justify-center gap-1.5 flex-wrap pt-1">
             <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider mr-1">State:</span>
-            {NORTHEAST_STATES.map((st) => (
-              <button
-                key={st}
-                onClick={() => setSelectedState(st)}
-                className={`text-[11px] px-2.5 py-1 rounded-full font-bold transition-all cursor-pointer ${
-                  selectedState === st
-                    ? 'bg-teal-400 text-slate-950 font-extrabold shadow-md scale-105'
-                    : 'bg-slate-800/60 text-slate-400 hover:bg-slate-700 border border-slate-700/50'
-                }`}
-              >
-                {st}
-              </button>
-            ))}
+            <select
+              aria-label="Filter by Indian state or union territory"
+              value={selectedState}
+              onChange={(e) => setSelectedState(e.target.value)}
+              className="max-w-full bg-slate-800 text-slate-100 border border-slate-700 rounded-lg px-3 py-2 text-xs font-semibold"
+            >
+              {INDIA_STATES.map((st) => <option key={st} value={st}>{st}</option>)}
+            </select>
           </div>
 
         </div>
@@ -558,7 +516,7 @@ export const CustomerHomeView: React.FC<CustomerHomeViewProps> = ({
             )}
           </h2>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            Showing {filteredProperties.length} properties {selectedCity !== 'All Locations' ? `in ${selectedCity}` : 'across Northeast India'}
+            Showing {filteredProperties.length} properties {selectedCity !== 'All Locations' ? `in ${selectedCity}` : 'across India'}
           </p>
         </div>
 
@@ -597,7 +555,7 @@ export const CustomerHomeView: React.FC<CustomerHomeViewProps> = ({
             No Properties Found Matching Your Criteria
           </h3>
           <p className="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto">
-            No homestays match the selected city, search keyword, or price range. Try clearing your filters to explore all listings across Northeast India.
+            No homestays match the selected city, search keyword, or price range. Try clearing your filters to explore all available listings across India.
           </p>
           <button
             onClick={resetAllFilters}
@@ -614,7 +572,7 @@ export const CustomerHomeView: React.FC<CustomerHomeViewProps> = ({
 
       {/* Crawlable internal links to the independently rendered destination guides. */}
       <section aria-labelledby="popular-destinations-heading" className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-5 space-y-3">
-        <h2 id="popular-destinations-heading" className="text-lg font-extrabold text-slate-900 dark:text-white">Explore Northeast India destinations</h2>
+        <h2 id="popular-destinations-heading" className="text-lg font-extrabold text-slate-900 dark:text-white">Explore destinations across India</h2>
         <p className="text-sm text-slate-600 dark:text-slate-300">Read destination guides, then open YourThikana to explore available property listings and contact hosts directly.</p>
         <nav aria-label="Popular destination guides" className="flex flex-wrap gap-2">
           <a className="min-h-11 inline-flex items-center rounded-xl border border-slate-300 dark:border-slate-600 px-4 py-2 text-sm font-semibold text-slate-800 dark:text-slate-100 hover:border-emerald-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-500" href="/guwahati">Guwahati, Assam</a>

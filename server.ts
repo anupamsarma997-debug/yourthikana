@@ -392,7 +392,7 @@ STRICT RULES (ZERO HALLUCINATIONS):
       if (!city && !address) return res.status(400).json({ error: 'A city or address is required.' });
       const ai = getGenAI();
 
-      const prompt = `List 4 real tourist attractions, waterfalls, national parks, tea gardens, or monasteries near "${address}, ${city}" in Northeast India.
+      const prompt = `List up to 4 real tourist attractions, landmarks, parks, beaches, temples, museums, or nature destinations near "${address}, ${city}" in India.
 Return ONLY a raw JSON array of 4 strings with approximate distances, for example: ["Kaziranga Safari Gate (2 km)", "Orchid & Biodiversity Park (1.5 km)", "Kakochang Waterfall (14 km)", "Brahmaputra Sunset Viewpoint (8 km)"]`;
 
       const response = await ai.models.generateContent({
@@ -468,7 +468,7 @@ Return ONLY a raw JSON array of 4 strings with approximate distances, for exampl
 
       const ai = getGenAI();
 
-      const systemPrompt = `You are "THIKANA AI Mitra", the official Northeast Stay Discovery Assistant on THIKANA (a zero-commission direct-booking marketplace connecting travelers directly with homestays, Chang Ghar bamboo stays, eco cottages, and boutique resorts in Northeast India: Assam, Meghalaya, Arunachal Pradesh, Sikkim, Nagaland, Mizoram, Manipur, Tripura).
+      const systemPrompt = `You are "THIKANA AI Mitra", the official India-wide Stay Discovery Assistant on THIKANA, a zero-commission discovery platform connecting travelers directly with hotels, homestays, resorts, cottages, hostels, PG accommodation and monthly rental rooms across India.
 
 PERSONALITY & TONE:
 - Friendly, simple, concise, helpful, trustworthy.

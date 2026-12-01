@@ -390,8 +390,8 @@ export const INITIAL_PROPERTIES: Property[] = [
 export const INITIAL_BANNERS: BannerAd[] = [
   {
     id: 'banner_1',
-    title: 'List Your Northeast Homestay or Assam Stilt Stay',
-    subtitle: 'Reach over 50,000 monthly travelers searching for direct WhatsApp bookings in Assam, Meghalaya, Sikkim, Nagaland & Arunachal!',
+    title: 'List Your Property Anywhere in India',
+    subtitle: 'Reach travelers searching for hotels, homestays, hostels, PGs and rental rooms across India.',
     imageUrl: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1200&q=80',
     targetUrl: '#owner-register',
     position: 'home',
@@ -401,7 +401,7 @@ export const INITIAL_BANNERS: BannerAd[] = [
   {
     id: 'banner_2',
     title: 'Hornbill Festival & Ziro Music Fest Host Network ⭐',
-    subtitle: 'Get top search rank placement with Featured Badge for just ₹500/month on THIKANA Northeast!',
+    subtitle: 'Get top search rank placement with Get more visibility with Search Boost on THIKANA across India!',
     imageUrl: 'https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?auto=format&fit=crop&w=1200&q=80',
     targetUrl: '#boost-info',
     position: 'search',
@@ -410,8 +410,8 @@ export const INITIAL_BANNERS: BannerAd[] = [
   },
   {
     id: 'banner_3',
-    title: 'THIKANA Northeast Blue Verified Host Badge',
-    subtitle: 'Earn traveler trust across Seven Sisters & Sikkim with verified host badge.',
+    title: 'THIKANA Blue Tick Verified Host Badge',
+    subtitle: 'Build guest confidence with a THIKANA verification badge.',
     imageUrl: 'https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?auto=format&fit=crop&w=1200&q=80',
     targetUrl: '#verified-info',
     position: 'property',

@@ -1,4 +1,5 @@
 import { Property, RoomType } from '../types';
+import { INDIA_CITIES, INDIA_STATES } from '../data/indiaLocations';
 import { store } from './store';
 import { isSearchBoostActive } from '../utils/propertyBadges';
 
@@ -39,7 +40,7 @@ export interface MitraSearchResult {
   suggestedPrompts: string[];
 }
 
-// Known Northeast locations and aliases
+// Known destinations and aliases (the shared city list below also supports nationwide search).
 const KNOWN_LOCATIONS: Record<string, { city: string; state: string; aliases: string[]; attractions: string[] }> = {
   kaziranga: {
     city: 'Kaziranga',
@@ -119,16 +120,23 @@ export function extractCriteriaFromText(text: string, previousCriteria: MitraSea
     }
   }
 
-  // Check generic state matches if city not found
+  // Recognise nationwide city and destination names, preferring longer names
+  // (for example, New Delhi before Delhi) to avoid partial matches.
   if (!criteria.destination) {
-    if (q.includes('assam')) criteria.state = 'Assam';
-    else if (q.includes('meghalaya')) criteria.state = 'Meghalaya';
-    else if (q.includes('arunachal')) criteria.state = 'Arunachal Pradesh';
-    else if (q.includes('sikkim')) criteria.state = 'Sikkim';
-    else if (q.includes('nagaland')) criteria.state = 'Nagaland';
-    else if (q.includes('mizoram')) criteria.state = 'Mizoram';
-    else if (q.includes('manipur')) criteria.state = 'Manipur';
-    else if (q.includes('tripura')) criteria.state = 'Tripura';
+    const matchedCity = [...INDIA_CITIES]
+      .filter((city) => city !== 'All Locations')
+      .sort((a, b) => b.length - a.length)
+      .find((city) => q.includes(city.toLowerCase()));
+    if (matchedCity) criteria.destination = matchedCity;
+  }
+
+  // Recognise all Indian states and union territories when no city was found.
+  if (!criteria.destination) {
+    const matchedState = [...INDIA_STATES]
+      .filter((state) => state !== 'All States')
+      .sort((a, b) => b.length - a.length)
+      .find((state) => q.includes(state.toLowerCase()));
+    if (matchedState) criteria.state = matchedState;
   }
 
   // 2. Budget Extraction (e.g. "under 1500", "below ₹2000", "budget 1800", "1500 per night", "cheap", "cheapest")
@@ -448,7 +456,7 @@ export function searchAndRankProperties(
 
   if (criteria.destination && exactLocationMatches.length === 0) {
     isExactMatch = false;
-    // Provide top 3 closest Northeast homestays
+    // Provide the top 3 closest available THIKANA listings
     finalMatches = scoredMatches.slice(0, 3);
   } else if (criteria.destination) {
     // If destination matches exist, return them (up to 4)
@@ -488,11 +496,11 @@ export function searchAndRankProperties(
   let explanation = '';
   if (isExactMatch && finalMatches.length > 0) {
     const top = finalMatches[0];
-    explanation = `I found authentic verified options matching your request for ${criteria.destination || 'Northeast India'}${criteria.guests ? ` (${criteria.guests} guests)` : ''}${criteria.maxBudget ? ` under ₹${criteria.maxBudget}/night` : ''}. Top match: **${top.property.title}** (${top.matchReason}).`;
+    explanation = `I found authentic verified options matching your request for ${criteria.destination || 'India'}${criteria.guests ? ` (${criteria.guests} guests)` : ''}${criteria.maxBudget ? ` under ₹${criteria.maxBudget}/night` : ''}. Top match: **${top.property.title}** (${top.matchReason}).`;
   } else if (!isExactMatch && criteria.destination) {
     explanation = `I could not find an exact match in ${criteria.destination} with those exact criteria right now. Here are the closest available options on THIKANA:`;
   } else {
-    explanation = `Here are our top rated authentic Northeast homestays and eco lodges available for direct WhatsApp booking:`;
+    explanation = `Here are the currently available owner-published stays on THIKANA for direct WhatsApp contact:`;
   }
 
   return {

@@ -29,7 +29,6 @@ export const SearchBoostAdminPanel: React.FC = () => {
   const [applications, setApplications] = useState<SearchBoostApplication[]>([]);
   const [busyId, setBusyId] = useState('');
   const [message, setMessage] = useState('');
-  const [proofChecked, setProofChecked] = useState<Record<string, boolean>>({});
   const [paymentChecked, setPaymentChecked] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
@@ -115,7 +114,6 @@ export const SearchBoostAdminPanel: React.FC = () => {
       {reviewable.map((application) => (
         <article key={application.id} className="rounded-2xl border border-slate-200 dark:border-slate-700 p-4 space-y-3">
           <div className="flex flex-wrap items-start justify-between gap-2"><div><h3 className="text-sm font-extrabold text-slate-900 dark:text-white">{application.propertyTitle}</h3><p className="text-[11px] text-slate-500">Property: {application.propertyId} · Owner UID: {application.ownerUid}</p><p className="text-xs font-bold text-amber-700 dark:text-amber-300">Payment UTR: {application.paymentUtr}</p></div><span className="rounded-lg bg-slate-100 dark:bg-slate-700 px-2 py-1 text-[10px] font-black uppercase">{application.status} / {application.paymentStatus}</span></div>
-          <PrivateDriveEvidence collection="searchBoostApplications" applicationId={application.id} />
           <div className="rounded-xl bg-slate-50 dark:bg-slate-900 p-3 text-xs space-y-2"><p className="font-bold text-slate-700 dark:text-slate-200">Admin verification</p><PrivateDriveEvidence collection="searchBoostApplications" applicationId={application.id} />{application.status === 'pending' && <label className="flex items-center gap-2"><input type="checkbox" checked={!!paymentChecked[application.id]} onChange={(event) => setPaymentChecked((old) => ({...old,[application.id]:event.target.checked}))} />I independently confirmed ₹500 bank/UPI credit.</label>}</div>
           {application.status === 'pending' && <div className="flex flex-wrap gap-2"><button type="button" disabled={busyId === application.id || !paymentChecked[application.id]} onClick={() => review(application, true)} className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-4 py-2.5 text-xs font-extrabold text-white disabled:opacity-50"><CheckCircle2 className="w-4 h-4" />Confirm ₹500 credit & activate</button><button type="button" disabled={busyId === application.id} onClick={() => review(application, false)} className="inline-flex items-center gap-1 rounded-lg bg-rose-600 px-4 py-2.5 text-xs font-extrabold text-white disabled:opacity-50"><XCircle className="w-4 h-4" />Reject</button></div>}
           {application.featuredUntil && <p className="text-xs text-slate-500">Boost valid until: {new Date(application.featuredUntil).toLocaleDateString('en-IN')}</p>}

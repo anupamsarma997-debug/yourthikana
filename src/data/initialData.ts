@@ -410,8 +410,8 @@ export const INITIAL_BANNERS: BannerAd[] = [
   },
   {
     id: 'banner_3',
-    title: 'THIKANA Northeast Blue Verified Host Badge',
-    subtitle: 'Earn traveler trust across Seven Sisters & Sikkim with verified host badge.',
+    title: 'THIKANA Blue Tick Verified Host Badge',
+    subtitle: 'Build guest confidence with a THIKANA verification badge.',
     imageUrl: 'https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?auto=format&fit=crop&w=1200&q=80',
     targetUrl: '#verified-info',
     position: 'property',

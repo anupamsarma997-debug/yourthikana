@@ -1,10 +1,9 @@
 import { Property, RoomType, BannerAd, User, UserRole, BookingEnquiry, SubscriptionTransaction, PropertyType, PropertyVisit, PropertyLead } from '../types';
 import { INITIAL_USERS, INITIAL_PROPERTIES, INITIAL_ROOMS, INITIAL_BANNERS, INITIAL_TRANSACTIONS } from '../data/initialData';
-import { db, auth, storage, isFirebaseConfigured, firebaseConfigError } from '../lib/firebase';
+import { db, auth, isFirebaseConfigured, firebaseConfigError } from '../lib/firebase';
 import { collection, doc, setDoc, deleteDoc, onSnapshot, query, where, getDoc, getDocs, runTransaction, Timestamp } from 'firebase/firestore';
 import { onAuthStateChanged, signOut } from 'firebase/auth';
 import { isSubscriptionAccessActive } from '../utils/subscriptionAccess';
-import { listAll, ref } from 'firebase/storage';
 
 const STORAGE_KEYS = {
   USERS: 'thikana_users_v1',
@@ -1245,16 +1244,6 @@ class DataStore {
       if (prop.status === 'hidden_expired' && status === 'active') {
         return { success: false, message: 'This listing can be reactivated only after the monthly subscription payment is verified and approved.' };
       }
-      if (status === 'active' && prop.status === 'pending') {
-        if (!storage || !prop.ownerUid) {
-          return { success: false, message: 'Private property documents could not be checked. The listing was not approved.' };
-        }
-        const proofFiles = await listAll(ref(storage, `property-submission-documents/${prop.ownerUid}/${prop.id}`));
-        if (proofFiles.items.length === 0) {
-          return { success: false, message: 'Owner must upload at least one property proof document before this listing can be approved.' };
-        }
-      }
-
       const update: Partial<Property> = { status };
       if (status === 'active' && (!prop.subscriptionTrialEndsAtTimestamp || !prop.subscriptionExpiresAtTimestamp)) {
         const now = new Date();

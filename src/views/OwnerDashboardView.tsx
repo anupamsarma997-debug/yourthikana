@@ -1,8 +1,7 @@
 import React, { useState } from 'react';
-import { ref, uploadBytes } from 'firebase/storage';
 import { Property, RoomType, User, PropertyType } from '../types';
 import { store } from '../services/store';
-import { auth, storage } from '../lib/firebase';
+import { auth } from '../lib/firebase';
 import { isSearchBoostActive } from '../utils/propertyBadges';
 import { uploadPropertyPhoto } from '../services/uploadPropertyImage';
 import { BlueTickOwnerPanel } from '../components/BlueTickOwnerPanel';
@@ -618,15 +617,59 @@ export const OwnerDashboardView: React.FC<OwnerDashboardViewProps> = ({
     }
   };
 
-  const uploadPropertySubmissionDocuments = async (propertyId: string, ownerUid: string) => {
-    if (propertyDocumentFiles.length === 0) return;
-    if (!storage) throw new Error('Secure document storage is unavailable. Please try again later.');
-    for (const [index, file] of propertyDocumentFiles.entries()) {
-      const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_').slice(-100) || `document-${index + 1}`;
-      const path = `property-submission-documents/${ownerUid}/${propertyId}/${Date.now()}-${index}-${safeName}`;
-      await uploadBytes(ref(storage, path), file, { contentType: file.type });
-    }
-    setPropertyDocumentFiles([]);
+  // Open the founder's WhatsApp chat directly with the complete property form text.
+  // WhatsApp click-to-chat cannot attach browser-selected files; owners attach proof files manually.
+  // Property photos are intentionally excluded from the WhatsApp message.
+  const openWhatsAppPropertySubmission = (propertyId: string, user: User) => {
+    const fbUser = auth?.currentUser;
+    const documentNames = propertyDocumentFiles.map((file, index) => `${index + 1}. ${file.name}`);
+    const details = [
+      'YOURTHIKANA — PROPERTY VERIFICATION SUBMISSION',
+      '',
+      `Property ID: ${propertyId}`,
+      `Submission Date: ${new Date().toLocaleString('en-IN')}`,
+      '',
+      'PROPERTY DETAILS',
+      `Property Name: ${title.trim() || 'Not provided'}`,
+      `Property Type: ${propertyType}`,
+      `Description: ${description.trim() || 'Not provided'}`,
+      `Full Address: ${address.trim() || 'Not provided'}`,
+      `City: ${city.trim() || 'Not provided'}`,
+      `State: ${stateName.trim() || 'Not provided'}`,
+      `Latitude: ${latitude ?? 'Not provided'}`,
+      `Longitude: ${longitude ?? 'Not provided'}`,
+      `Google Maps Link: ${googleMapUrl.trim() || 'Not provided'}`,
+      `Nearby Attractions: ${nearbyAttractions.trim() || 'Not provided'}`,
+      `Check-in Time: ${checkInTime || 'Not provided'}`,
+      `Check-out Time: ${checkOutTime || 'Not provided'}`,
+      `Video Link: ${videoUrl.trim() || 'Not provided'}`,
+      '',
+      'INITIAL ROOM DETAILS',
+      `Room Name: ${roomName.trim() || 'Not provided'}`,
+      `Price Per Night: ${pricePerNight === '' ? 'Not provided' : `INR ${pricePerNight}`}`,
+      `Discount Price: ${discountPrice === '' ? 'Not provided' : `INR ${discountPrice}`}`,
+      `Maximum Guests: ${maxGuests === '' ? 'Not provided' : maxGuests}`,
+      `Room Description: ${roomDescription.trim() || 'Not provided'}`,
+      `Room Size: ${roomSize.trim() || 'Not provided'}`,
+      `Bed Type: ${bedType.trim() || 'Not provided'}`,
+      `Room & Property Amenities: ${roomAmenities.trim() || 'Not provided'}`,
+      '',
+      'OWNER DETAILS',
+      `Owner Name: ${user.name || 'Not provided'}`,
+      `Owner Email: ${fbUser?.email || user.email || 'Not provided'}`,
+      `Owner Phone: ${ownerPhoneInput.trim() || 'Not provided'}`,
+      `Owner WhatsApp: ${ownerWhatsAppInput.trim() || ownerPhoneInput.trim() || 'Not provided'}`,
+      `Owner Firebase UID: ${fbUser?.uid || 'Not provided'}`,
+      '',
+      'VERIFICATION DOCUMENTS TO ATTACH IN THIS CHAT',
+      ...(documentNames.length ? documentNames : ['No file selected in the website form']),
+      '',
+      'IMPORTANT: Attach the verification documents manually in this WhatsApp chat, then press Send.',
+      'Property photos are intentionally NOT included.',
+      'Keep the Property ID in this submission so the documents can be matched to the correct listing.',
+    ];
+    const message = details.join('\n');
+    window.location.assign(`https://wa.me/919101280465?text=${encodeURIComponent(message)}`);
   };
 
   // Save Property Form Submit
@@ -757,7 +800,10 @@ export const OwnerDashboardView: React.FC<OwnerDashboardViewProps> = ({
           setFormError(`⚠️ ${res.message || 'Failed to update property.'}`);
           return;
         }
-        await uploadPropertySubmissionDocuments(editingPropertyId, fbUser.uid);
+        if (propertyDocumentFiles.length > 0) {
+          openWhatsAppPropertySubmission(editingPropertyId, user);
+          return;
+        }
         alert('Property updated successfully!');
       } else {
         // Create New
@@ -800,7 +846,9 @@ export const OwnerDashboardView: React.FC<OwnerDashboardViewProps> = ({
             roomSize: roomSize || '',
             bedType: bedType || '',
           });
-          await uploadPropertySubmissionDocuments(newProp.id, fbUser.uid);
+          setIsFormOpen(false);
+          openWhatsAppPropertySubmission(newProp.id, user);
+          return;
         }
 
         setFilterMode('my');
@@ -1465,14 +1513,14 @@ export const OwnerDashboardView: React.FC<OwnerDashboardViewProps> = ({
                 <label htmlFor="property-proof-documents" className="flex items-center gap-2 text-xs font-extrabold text-slate-800 dark:text-slate-100">
                   <Upload className="h-4 w-4 text-emerald-600" /> Property Verification Documents <span className="text-rose-500">*</span>
                 </label>
-                <p className="mt-1 text-[11px] leading-5 text-slate-600 dark:text-slate-300">Upload an electricity bill, property tax receipt, trade licence, hotel registration, police verification or owner authorisation proof. The document should show the same property name/address where possible. Hide personal ID numbers before uploading.</p>
+                <p className="mt-1 text-[11px] leading-5 text-slate-600 dark:text-slate-300">Select an electricity bill, property tax receipt, trade licence, hotel registration, police verification or owner authorisation proof. After submitting, the admin WhatsApp chat opens with all property details. Attach these documents manually in that chat. Hide personal ID numbers before sending.</p>
                 <input id="property-proof-documents" type="file" multiple accept="image/jpeg,image/png,image/webp,application/pdf"
                   disabled={Boolean(editingPropertyId && !properties.some(property => property.id === editingPropertyId && ['pending', 'rejected'].includes(property.status)))}
                   onChange={event => setPropertyDocumentFiles(Array.from(event.target.files || []))}
                   className="mt-2 block min-h-12 w-full rounded-xl border border-dashed border-slate-300 bg-white p-2 text-xs text-slate-700 file:mr-2 file:min-h-10 file:rounded-lg file:border-0 file:bg-emerald-100 file:px-3 file:font-bold file:text-emerald-800 disabled:opacity-50 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200" />
                 {editingPropertyId && properties.some(property => property.id === editingPropertyId && !['pending', 'rejected'].includes(property.status)) && <p className="mt-1 text-[10px] text-slate-500">Documents can only be added while a listing is awaiting approval or correction.</p>}
                 {propertyDocumentFiles.length > 0 && <p className="mt-2 break-words text-[11px] font-bold text-emerald-700 dark:text-emerald-300">{propertyDocumentFiles.length} file(s) selected: {propertyDocumentFiles.map(file => file.name).join(', ')}</p>}
-                <p className="mt-1 text-[10px] text-slate-500 dark:text-slate-400">Maximum 5 files · JPG, PNG, WEBP or PDF · 8 MB each. Private upload: only the YourThikana admin can view or download these documents.</p>
+                <p className="mt-1 text-[10px] text-slate-500 dark:text-slate-400">Maximum 5 files · JPG, PNG, WEBP or PDF · 8 MB each. Files are not uploaded to Firebase. WhatsApp opens directly with property details; attach the selected documents manually before sending.</p>
                 {!editingPropertyId && <p className="mt-1 text-[10px] font-bold text-rose-600 dark:text-rose-400">At least one document is required to submit a new property.</p>}
               </div>
 

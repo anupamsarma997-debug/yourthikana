@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
+import { ref, uploadBytes } from 'firebase/storage';
 import { Property, RoomType, User, PropertyType } from '../types';
 import { store } from '../services/store';
-import { auth } from '../lib/firebase';
+import { auth, storage } from '../lib/firebase';
 import { isSearchBoostActive } from '../utils/propertyBadges';
 import { uploadPropertyPhoto } from '../services/uploadPropertyImage';
 import { BlueTickOwnerPanel } from '../components/BlueTickOwnerPanel';
@@ -38,7 +39,8 @@ import {
   Plus,
   Tv,
   Wifi,
-  Wind
+  Wind,
+  Upload
 } from 'lucide-react';
 
 interface OwnerDashboardViewProps {
@@ -273,6 +275,7 @@ export const OwnerDashboardView: React.FC<OwnerDashboardViewProps> = ({
   const [checkInTime, setCheckInTime] = useState('12:00 PM');
   const [checkOutTime, setCheckOutTime] = useState('11:00 AM');
   const [photoUrlsInput, setPhotoUrlsInput] = useState<string>('');
+  const [propertyDocumentFiles, setPropertyDocumentFiles] = useState<File[]>([]);
   const [videoUrl, setVideoUrl] = useState<string>('');
   const [ownerWhatsAppInput, setOwnerWhatsAppInput] = useState<string>('');
   const [ownerPhoneInput, setOwnerPhoneInput] = useState<string>('');
@@ -471,6 +474,7 @@ export const OwnerDashboardView: React.FC<OwnerDashboardViewProps> = ({
     setCheckInTime('12:00 PM');
     setCheckOutTime('11:00 AM');
     setPhotoUrlsInput('');
+    setPropertyDocumentFiles([]);
     setVideoUrl('');
     setOwnerPhoneInput(user.phone || '');
     setOwnerWhatsAppInput(user.whatsapp || user.phone || '');
@@ -518,6 +522,7 @@ export const OwnerDashboardView: React.FC<OwnerDashboardViewProps> = ({
     setCheckInTime(prop.checkInTime);
     setCheckOutTime(prop.checkOutTime);
     setPhotoUrlsInput((prop.photos || []).join('\n'));
+    setPropertyDocumentFiles([]);
     setVideoUrl(prop.videoUrl || '');
     setOwnerPhoneInput(prop.ownerPhone || currentUser?.phone || '');
     setOwnerWhatsAppInput(prop.ownerWhatsApp || currentUser?.whatsapp || prop.ownerPhone || currentUser?.phone || '');
@@ -613,6 +618,17 @@ export const OwnerDashboardView: React.FC<OwnerDashboardViewProps> = ({
     }
   };
 
+  const uploadPropertySubmissionDocuments = async (propertyId: string, ownerUid: string) => {
+    if (propertyDocumentFiles.length === 0) return;
+    if (!storage) throw new Error('Secure document storage is unavailable. Please try again later.');
+    for (const [index, file] of propertyDocumentFiles.entries()) {
+      const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_').slice(-100) || `document-${index + 1}`;
+      const path = `property-submission-documents/${ownerUid}/${propertyId}/${Date.now()}-${index}-${safeName}`;
+      await uploadBytes(ref(storage, path), file, { contentType: file.type });
+    }
+    setPropertyDocumentFiles([]);
+  };
+
   // Save Property Form Submit
   const handleSaveProperty = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -669,6 +685,18 @@ export const OwnerDashboardView: React.FC<OwnerDashboardViewProps> = ({
       .split(',')
       .map((s) => s.trim())
       .filter((s) => s.length > 0);
+
+    const allowedDocumentTypes = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'];
+    if (!editingPropertyId && propertyDocumentFiles.length === 0) {
+      setFormError('Please upload at least one property proof document before submitting the listing.');
+      return;
+    }
+    if (propertyDocumentFiles.length > 5 || propertyDocumentFiles.some(file =>
+      !allowedDocumentTypes.includes(file.type) || file.size <= 0 || file.size > 8 * 1024 * 1024
+    )) {
+      setFormError('Upload up to 5 files only. Accepted formats: JPG, PNG, WEBP or PDF; maximum 8 MB per file.');
+      return;
+    }
 
     const fbUser = auth?.currentUser;
     let user = store.getCurrentUser();
@@ -729,6 +757,7 @@ export const OwnerDashboardView: React.FC<OwnerDashboardViewProps> = ({
           setFormError(`⚠️ ${res.message || 'Failed to update property.'}`);
           return;
         }
+        await uploadPropertySubmissionDocuments(editingPropertyId, fbUser.uid);
         alert('Property updated successfully!');
       } else {
         // Create New
@@ -754,6 +783,7 @@ export const OwnerDashboardView: React.FC<OwnerDashboardViewProps> = ({
         });
 
         if (newProp && newProp.id) {
+          setEditingPropertyId(newProp.id);
           // Automatically add default room type with host's specified room name & pricing
           const amList = roomAmenities
             ? roomAmenities.split(',').map((s) => s.trim()).filter(Boolean)
@@ -770,6 +800,7 @@ export const OwnerDashboardView: React.FC<OwnerDashboardViewProps> = ({
             roomSize: roomSize || '',
             bedType: bedType || '',
           });
+          await uploadPropertySubmissionDocuments(newProp.id, fbUser.uid);
         }
 
         setFilterMode('my');
@@ -1293,7 +1324,8 @@ export const OwnerDashboardView: React.FC<OwnerDashboardViewProps> = ({
             <article className="rounded-2xl border border-emerald-300 bg-white p-5 shadow-sm dark:border-emerald-800 dark:bg-slate-800 space-y-3">
               <span className="text-xs font-black uppercase text-emerald-700 dark:text-emerald-300">1 · Monthly Platform Subscription</span>
               <h4 className="text-2xl font-black text-slate-900 dark:text-white">₹1,000 <span className="text-sm font-semibold">/ property / month</span></h4>
-              <p className="text-sm text-slate-600 dark:text-slate-300">Har property ko admin approval aur listing live hone ki date se pehle 3 calendar months free. Trial khatam hone ke baad ₹1,000/month per property.</p>
+              <p className="text-sm font-extrabold text-emerald-700 dark:text-emerald-300">First 12 months FREE after admin approval.</p>
+              <p className="text-sm text-slate-600 dark:text-slate-300">Har property ko admin approval aur listing live hone ki date se 12 calendar months free. Trial khatam hone ke baad ₹1,000/month per property.</p>
               <p className="text-xs text-slate-500">Room count ya owner account ke hisaab se extra charge nahi; har property ka apna alag subscription period hoga.</p>
             </article>
             <article className="rounded-2xl border border-blue-200 bg-white p-5 shadow-sm dark:border-blue-900 dark:bg-slate-800 space-y-3">
@@ -1401,7 +1433,7 @@ export const OwnerDashboardView: React.FC<OwnerDashboardViewProps> = ({
                 <h3 className="text-base sm:text-lg font-black text-slate-900 dark:text-white">
                   {editingPropertyId ? 'Edit Property Listing' : 'Add New Property (Hotel, Homestay, PG, Monthly Rooms)'}
                 </h3>
-                <p className="text-[11px] text-slate-500">Fill details & publish directly to THIKANA marketplace.</p>
+                <p className="text-[11px] text-slate-500">Submit your property details and proof documents for admin review. Your listing becomes public only after approval.</p>
               </div>
               <button
                 type="button"
@@ -1414,12 +1446,35 @@ export const OwnerDashboardView: React.FC<OwnerDashboardViewProps> = ({
 
             <form onSubmit={handleSaveProperty} className="space-y-4 overflow-y-auto pr-1 flex-1">
               
+              <div className="rounded-2xl border border-emerald-300 bg-emerald-50 p-3 dark:border-emerald-800 dark:bg-emerald-950/30">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="rounded-full bg-emerald-600 px-3 py-1 text-xs font-black text-white">1 YEAR FREE</span>
+                  <span className="text-sm font-extrabold text-emerald-900 dark:text-emerald-200">No platform subscription fee for 12 months</span>
+                </div>
+                <p className="mt-1 text-[11px] leading-5 text-emerald-800 dark:text-emerald-300">The free period starts only after YourThikana admin approves your property and makes the listing live.</p>
+              </div>
+
               {formError && (
                 <div className="p-3 bg-rose-500/10 border border-rose-500/30 rounded-xl flex items-center gap-2 text-rose-600 dark:text-rose-400 text-xs font-bold">
                   <AlertCircle className="w-4 h-4 shrink-0" />
                   <span>{formError}</span>
                 </div>
               )}
+
+              <div className="rounded-2xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-700 dark:bg-slate-800">
+                <label htmlFor="property-proof-documents" className="flex items-center gap-2 text-xs font-extrabold text-slate-800 dark:text-slate-100">
+                  <Upload className="h-4 w-4 text-emerald-600" /> Property Verification Documents <span className="text-rose-500">*</span>
+                </label>
+                <p className="mt-1 text-[11px] leading-5 text-slate-600 dark:text-slate-300">Upload an electricity bill, property tax receipt, trade licence, hotel registration, police verification or owner authorisation proof. The document should show the same property name/address where possible. Hide personal ID numbers before uploading.</p>
+                <input id="property-proof-documents" type="file" multiple accept="image/jpeg,image/png,image/webp,application/pdf"
+                  disabled={Boolean(editingPropertyId && !properties.some(property => property.id === editingPropertyId && ['pending', 'rejected'].includes(property.status)))}
+                  onChange={event => setPropertyDocumentFiles(Array.from(event.target.files || []))}
+                  className="mt-2 block min-h-12 w-full rounded-xl border border-dashed border-slate-300 bg-white p-2 text-xs text-slate-700 file:mr-2 file:min-h-10 file:rounded-lg file:border-0 file:bg-emerald-100 file:px-3 file:font-bold file:text-emerald-800 disabled:opacity-50 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200" />
+                {editingPropertyId && properties.some(property => property.id === editingPropertyId && !['pending', 'rejected'].includes(property.status)) && <p className="mt-1 text-[10px] text-slate-500">Documents can only be added while a listing is awaiting approval or correction.</p>}
+                {propertyDocumentFiles.length > 0 && <p className="mt-2 break-words text-[11px] font-bold text-emerald-700 dark:text-emerald-300">{propertyDocumentFiles.length} file(s) selected: {propertyDocumentFiles.map(file => file.name).join(', ')}</p>}
+                <p className="mt-1 text-[10px] text-slate-500 dark:text-slate-400">Maximum 5 files · JPG, PNG, WEBP or PDF · 8 MB each. Private upload: only the YourThikana admin can view or download these documents.</p>
+                {!editingPropertyId && <p className="mt-1 text-[10px] font-bold text-rose-600 dark:text-rose-400">At least one document is required to submit a new property.</p>}
+              </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div className="sm:col-span-2">

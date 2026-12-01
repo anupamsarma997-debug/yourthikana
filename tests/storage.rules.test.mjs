@@ -27,6 +27,13 @@ beforeEach(async () => {
       title: 'Test property',
       status: 'active',
     });
+    await setDoc(doc(context.firestore(), 'properties', 'pending-property'), {
+      id: 'pending-property',
+      ownerUid: 'owner-1',
+      ownerId: 'owner-1',
+      title: 'Pending test property',
+      status: 'pending',
+    });
     await setDoc(doc(context.firestore(), 'searchBoostApplications', 'boost-1'), {
       ownerUid: 'owner-1',
       propertyId: 'active-property',
@@ -75,6 +82,35 @@ test('private evidence is readable by verified platform admin but not by owner',
   }).storage();
   await assertFails(getBytes(ref(ownerStorage, 'verification-documents/owner-1/verify-1/licence.png')));
   await assertSucceeds(getBytes(ref(adminStorage, 'verification-documents/owner-1/verify-1/licence.png')));
+});
+
+
+test('property owner can upload proof documents for their own pending listing', async () => {
+  const storage = env.authenticatedContext('owner-1').storage();
+  await assertSucceeds(uploadBytes(ref(storage, 'property-submission-documents/owner-1/pending-property/electricity-bill.pdf'), image, { contentType: 'application/pdf' }));
+});
+
+test('another account cannot upload property proof documents', async () => {
+  const storage = env.authenticatedContext('owner-2').storage();
+  await assertFails(uploadBytes(ref(storage, 'property-submission-documents/owner-1/pending-property/electricity-bill.pdf'), image, { contentType: 'application/pdf' }));
+});
+
+test('property proof documents are readable only by verified platform admin', async () => {
+  const ownerStorage = env.authenticatedContext('owner-1').storage();
+  const path = 'property-submission-documents/owner-1/pending-property/electricity-bill.pdf';
+  await uploadBytes(ref(ownerStorage, path), image, { contentType: 'application/pdf' });
+  const adminStorage = env.authenticatedContext('admin-1', {
+    email: 'anupamsarma997@gmail.com',
+    email_verified: true,
+    firebase: { sign_in_provider: 'google.com' },
+  }).storage();
+  await assertFails(getBytes(ref(ownerStorage, path)));
+  await assertSucceeds(getBytes(ref(adminStorage, path)));
+});
+
+test('property proof upload is blocked after the listing is active', async () => {
+  const storage = env.authenticatedContext('owner-1').storage();
+  await assertFails(uploadBytes(ref(storage, 'property-submission-documents/owner-1/active-property/electricity-bill.pdf'), image, { contentType: 'application/pdf' }));
 });
 
 test('unsupported file content types are rejected for private evidence', async () => {

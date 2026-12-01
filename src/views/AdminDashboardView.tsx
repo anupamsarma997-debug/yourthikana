@@ -6,6 +6,7 @@ import { collection, doc, Timestamp, updateDoc, writeBatch, runTransaction } fro
 import { BlueTickAdminPanel } from '../components/BlueTickAdminPanel';
 import { SearchBoostAdminPanel } from '../components/SearchBoostAdminPanel';
 import { MonthlySubscriptionAdminPanel } from '../components/MonthlySubscriptionAdminPanel';
+import { PropertySubmissionDocuments } from '../components/PropertySubmissionDocuments';
 import { isBlueTickActive, isSearchBoostActive } from '../utils/propertyBadges';
 import { 
   ShieldCheck, 
@@ -44,6 +45,12 @@ export const AdminDashboardView: React.FC = () => {
   const [users, setUsers] = useState<User[]>(store.getUsers());
   const [banners, setBanners] = useState<BannerAd[]>(store.getAllBanners());
   const [transactions, setTransactions] = useState(store.getTransactions());
+  const [reviewedPropertyIds, setReviewedPropertyIds] = useState<string[]>([]);
+  const handleDocumentReviewChange = React.useCallback((propertyId: string, reviewed: boolean) => {
+    setReviewedPropertyIds(current => reviewed
+      ? (current.includes(propertyId) ? current : [...current, propertyId])
+      : current.filter(id => id !== propertyId));
+  }, []);
   const [activeTab, setActiveTab] = useState<'properties' | 'users' | 'banners' | 'revenue' | 'verifications' | 'searchBoosts' | 'subscriptionApps'>('properties');
 
   // Only the founder's verified Firebase account may enter the admin dashboard.
@@ -120,7 +127,7 @@ export const AdminDashboardView: React.FC = () => {
 
     // Run each migration transactionally. React StrictMode or rapid snapshots can
     // invoke this effect more than once; the transaction re-check prevents a
-    // second run from resetting an already-created six-month trial.
+    // second run from resetting an already-created twelve-month trial.
     const legacyTrials = properties.filter(property =>
       property.status === 'active' && (!property.subscriptionTrialEndsAtTimestamp || !property.subscriptionExpiresAtTimestamp)
     );
@@ -146,7 +153,7 @@ export const AdminDashboardView: React.FC = () => {
         const validEnd = parsedEnd && Number.isFinite(parsedEnd.getTime()) ? parsedEnd : null;
 
         // Preserve a valid legacy end date. If only the start exists, derive the
-        // end at six calendar months. If neither exists, grant six months from
+        // end at twelve calendar months. If neither exists, grant twelve months from
         // this one-time migration.
         const trialStart = validStart
           ? validStart
@@ -154,10 +161,10 @@ export const AdminDashboardView: React.FC = () => {
             ? addCalendarMonths(validEnd, -6)
             : now;
         const trialEnd = validStart
-          ? addCalendarMonths(validStart, 6)
+          ? addCalendarMonths(validStart, 12)
           : validEnd
             ? validEnd
-            : addCalendarMonths(now, 6);
+            : addCalendarMonths(now, 12);
         const trialStatus = trialEnd.getTime() > now.getTime() ? 'trial' : 'expired';
 
         transaction.update(propertyRef, {
@@ -183,6 +190,11 @@ export const AdminDashboardView: React.FC = () => {
   const totalFeaturedCount = properties.filter((p) => isSearchBoostActive(p)).length;
 
   const handlePropertyStatus = async (propertyId: string, status: Property['status']) => {
+    const property = properties.find(item => item.id === propertyId);
+    if (status === 'active' && property?.status === 'pending' && !reviewedPropertyIds.includes(propertyId)) {
+      alert('Please download and review the owner\'s property proof documents, then tick the review confirmation before approving.');
+      return;
+    }
     const result = await store.setPropertyStatus(propertyId, status);
     alert(result.message || (result.success ? 'Listing updated.' : 'Could not update listing.'));
   };
@@ -420,6 +432,7 @@ export const AdminDashboardView: React.FC = () => {
                   <th className="p-3">Location</th>
                   <th className="p-3">Status</th>
                   <th className="p-3">Badges</th>
+                  <th className="p-3">Owner Documents</th>
                   <th className="p-3 text-right">Actions</th>
                 </tr>
               </thead>
@@ -451,6 +464,11 @@ export const AdminDashboardView: React.FC = () => {
                       <span className={`inline-block px-2 py-0.5 rounded text-[10px] font-bold ${isSearchBoostActive(p) ? 'bg-amber-400 text-slate-950' : 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300'}`}>
                         {isSearchBoostActive(p) ? '⭐ Boosted' : 'Not boosted'}
                       </span>
+                    </td>
+                    <td className="p-3">
+                      {p.status === 'pending' && p.ownerUid ? (
+                        <PropertySubmissionDocuments ownerUid={p.ownerUid} propertyId={p.id} onReviewChange={handleDocumentReviewChange} />
+                      ) : <span className="text-[10px] text-slate-400">—</span>}
                     </td>
                     <td className="p-3 text-right space-x-2">
                       {p.status === 'pending' && (

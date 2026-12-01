@@ -130,7 +130,7 @@ export const MonthlySubscriptionOwnerPanel: React.FC<{ properties: Property[] }>
     <section className="w-full min-w-0 space-y-4 rounded-[18px] border border-[#243049] bg-[#0B1220] p-4 text-[#E5EAF3] shadow-xl">
       <header className="flex items-center gap-3">
         <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#123B2B]"><CalendarClock className="h-6 w-6 text-[#5EEAD4]" /></div>
-        <div className="min-w-0 flex-1"><h2 className="text-xl font-extrabold text-white">Monthly Platform Subscription</h2><p className="mt-1 text-sm font-bold text-[#5EEAD4]">First 6 months free · Then ₹1,000 / property / month</p><p className="mt-1 text-xs leading-5 text-[#9AA7BD]">Free trial admin approval ke din se start hota hai. Trial ke dauran koi subscription payment nahi li jayegi.</p></div>
+        <div className="min-w-0 flex-1"><h2 className="text-xl font-extrabold text-white">Monthly Platform Subscription</h2><p className="mt-1 text-sm font-bold text-[#5EEAD4]">First 12 months free · Then ₹1,000 / property / month</p><p className="mt-1 text-xs leading-5 text-[#9AA7BD]">Free trial admin approval ke din se start hota hai. Trial ke dauran koi subscription payment nahi li jayegi.</p></div>
       </header>
 
       <nav aria-label="Monthly subscription pages" className="grid grid-cols-3 gap-2 rounded-xl bg-[#131C2E] p-1">
@@ -146,7 +146,7 @@ export const MonthlySubscriptionOwnerPanel: React.FC<{ properties: Property[] }>
             <option value="">Choose property</option>
             {billableProperties.map(property => <option key={property.id} value={property.id}>{property.title} — {property.city}</option>)}
           </select>
-          {trialProperties.length > 0 && <div className="space-y-2 rounded-xl border border-emerald-800 bg-emerald-950/30 p-3"><p className="text-sm font-bold text-emerald-300">Your free 6-month trial is active</p>{trialProperties.map(property => <p key={property.id} className="text-xs text-emerald-100">{property.title}: free until {new Date(property.subscriptionTrialEndsAt || '').toLocaleDateString('en-IN')}</p>)}</div>}
+          {trialProperties.length > 0 && <div className="space-y-2 rounded-xl border border-emerald-800 bg-emerald-950/30 p-3"><p className="text-sm font-bold text-emerald-300">Your free 12-month trial is active</p>{trialProperties.map(property => <p key={property.id} className="text-xs text-emerald-100">{property.title}: free until {new Date(property.subscriptionTrialEndsAt || '').toLocaleDateString('en-IN')}</p>)}</div>}
           {ownedProperties.length > 0 && billableProperties.length === 0 && <p className="rounded-xl border border-[#243049] p-3 text-xs text-[#9AA7BD]">All your active properties have an active free trial or paid subscription. No payment is due now.</p>}
           <p className="text-xs leading-5 text-[#9AA7BD]">₹1,000 per property for one calendar month. Admin verifies the actual bank credit before changing the property subscription.</p>
           <button type="submit" disabled={busy || !propertyId || !billableProperties.length} className="flex min-h-14 w-full items-center justify-center gap-2 rounded-xl bg-[#14B8A6] px-4 py-3 text-base font-extrabold text-[#04201C] disabled:opacity-40">{busy ? 'Creating request…' : 'Create ₹1,000 Subscription Request'} <ArrowRight className="h-5 w-5" /></button>

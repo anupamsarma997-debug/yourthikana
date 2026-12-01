@@ -27,6 +27,30 @@ service firebase.storage {
       allow delete: if isOwner(ownerUid) || isAdmin();
     }
 
+    // Private property-listing proof documents. Owners may upload evidence only
+    // to their own still-pending listing; only the verified platform admin may read/list it.
+    match /property-submission-documents/{ownerUid}/{propertyId}/{fileName} {
+      function propertyDoc() {
+        return firestore.get(/databases/(default)/documents/properties/$(propertyId));
+      }
+      function validPropertyProof() {
+        return request.resource != null &&
+          request.resource.size > 0 &&
+          request.resource.size <= 8 * 1024 * 1024 &&
+          request.resource.contentType in ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'];
+      }
+      allow create: if isOwner(ownerUid) &&
+        propertyDoc().data.ownerUid == ownerUid &&
+        propertyDoc().data.status == 'pending' &&
+        validPropertyProof();
+      allow read: if isAdmin();
+      allow delete: if isAdmin() ||
+        (isOwner(ownerUid) &&
+          propertyDoc().data.ownerUid == ownerUid &&
+          propertyDoc().data.status == 'pending');
+      allow update: if false;
+    }
+
     // Private Blue Tick evidence: only the verified platform admin can read.
     match /verification-documents/{ownerUid}/{applicationId}/{fileName} {
       function applicationDoc() {

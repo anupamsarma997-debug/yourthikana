@@ -54,14 +54,14 @@ export const MonthlySubscriptionAdminPanel: React.FC = () => {
   const verifyPayment = async (application: Application, approve: boolean) => {
     if (!db || !auth?.currentUser || !application.paymentUtr) return;
     if (approve && !paymentChecked[application.id]) {
-      setMessage('WhatsApp screenshot check karke actual ₹1,000 bank/UPI credit independently confirm karein.');
+      setMessage('Private Drive screenshot check karke actual ₹1,000 bank/UPI credit independently confirm karein.');
       return;
     }
     setBusyId(application.id); setMessage('');
     try {
       await updateDoc(doc(db, 'subscriptionApplications', application.id), approve
         ? { paymentStatus: 'verified', paymentVerifiedAt: serverTimestamp(), paymentVerifiedBy: auth.currentUser.uid }
-        : { status: 'rejected', paymentStatus: 'rejected', reviewNote: 'Payment credit could not be confirmed. Please share a new screenshot on WhatsApp and resubmit the UTR.', paymentReviewedAt: serverTimestamp(), paymentReviewedBy: auth.currentUser.uid });
+        : { status: 'rejected', paymentStatus: 'rejected', reviewNote: 'Payment credit could not be confirmed. Please upload a corrected screenshot and resubmit the UTR.', paymentReviewedAt: serverTimestamp(), paymentReviewedBy: auth.currentUser.uid });
       setMessage(approve ? '₹1,000 bank credit verified. Final approval can now be completed.' : 'Payment rejected. Owner can resubmit a corrected UTR.');
     } catch (error: any) {
       console.error('Subscription payment review failed:', error);
@@ -102,7 +102,7 @@ export const MonthlySubscriptionAdminPanel: React.FC = () => {
         date: now.toLocaleDateString('en-IN'), validUntil: nextExpiry, createdAt: now.toISOString(),
       });
       await batch.commit();
-      setMessage('Monthly subscription approved for one calendar month after WhatsApp proof and bank-credit checks.');
+      setMessage('Monthly subscription approved for one calendar month after private evidence and bank-credit checks.');
     } catch (error: any) {
       console.error('Subscription activation failed:', error);
       setMessage(error?.message || 'Subscription activation failed.');
@@ -134,10 +134,8 @@ export const MonthlySubscriptionAdminPanel: React.FC = () => {
         <article key={application.id} className="space-y-3 rounded-2xl border border-slate-200 p-4 dark:border-slate-700">
           <div className="flex items-start justify-between gap-3"><div><h3 className="text-sm font-extrabold text-slate-900 dark:text-white">{application.propertyTitle}</h3><p className="mt-1 break-all text-[10px] text-slate-500">Property: {application.propertyId} · Owner: {application.ownerUid}</p><p className="mt-1 break-all text-[10px] text-slate-500">Application: {application.id}</p><p className="mt-1 text-xs font-bold text-amber-700 dark:text-amber-300">Payment UTR: {application.paymentUtr || 'Not submitted'}</p></div><span className="rounded-lg bg-slate-100 px-2 py-1 text-[10px] font-black uppercase dark:bg-slate-700">{application.status} · {application.paymentStatus}</span></div>
           <div className="rounded-xl border border-slate-200 p-3 dark:border-slate-700 space-y-2">
-            <p className="text-xs font-bold">Payment screenshot — WhatsApp only</p>
-            <p className="text-xs text-slate-600 dark:text-slate-300">Screenshot Firebase Storage mein save nahi hota. Owner se WhatsApp par aaya screenshot application ID aur UTR se match karein.</p>
-            <a href={`https://wa.me/919101280465?text=${encodeURIComponent('Please check Monthly Subscription payment proof for application '+application.id+' / '+application.propertyTitle)}`} target="_blank" rel="noreferrer" className="inline-flex min-h-10 items-center gap-2 text-xs font-bold text-emerald-700 dark:text-emerald-300"><MessageCircle className="h-4 w-4" />Open WhatsApp Support</a>
-          </div>
+            <p className="text-xs font-bold">Private payment evidence — Admin only</p>
+            <PrivateDriveEvidence collection="subscriptionApplications" applicationId={application.id} />
           {(application.status === 'pending' || application.status === 'approved') && application.paymentStatus === 'pending' && <div className="space-y-2 rounded-xl bg-amber-50 p-3 dark:bg-amber-950/30">
             <label className="flex items-start gap-2 text-xs font-semibold"><input type="checkbox" checked={!!paymentChecked[application.id]} onChange={event => setPaymentChecked(old => ({ ...old, [application.id]: event.target.checked }))} />I checked the private payment screenshot and independently confirmed ₹1,000 credit in bank/UPI.</label>
             <div className="flex flex-wrap gap-2"><button type="button" disabled={busyId === application.id || !paymentChecked[application.id] || !application.paymentUtr} onClick={() => verifyPayment(application, true)} className="min-h-10 rounded-lg bg-emerald-600 px-3 text-xs font-bold text-white disabled:opacity-40">Confirm ₹1,000 bank credit</button><button type="button" disabled={busyId === application.id} onClick={() => verifyPayment(application, false)} className="min-h-10 rounded-lg bg-rose-600 px-3 text-xs font-bold text-white disabled:opacity-40">Reject payment</button></div>

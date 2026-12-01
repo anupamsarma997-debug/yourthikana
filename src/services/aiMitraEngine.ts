@@ -456,7 +456,7 @@ export function searchAndRankProperties(
 
   if (criteria.destination && exactLocationMatches.length === 0) {
     isExactMatch = false;
-    // Provide top 3 closest Northeast homestays
+    // Provide the top 3 closest available THIKANA listings
     finalMatches = scoredMatches.slice(0, 3);
   } else if (criteria.destination) {
     // If destination matches exist, return them (up to 4)
@@ -496,7 +496,7 @@ export function searchAndRankProperties(
   let explanation = '';
   if (isExactMatch && finalMatches.length > 0) {
     const top = finalMatches[0];
-    explanation = `I found authentic verified options matching your request for ${criteria.destination || 'Northeast India'}${criteria.guests ? ` (${criteria.guests} guests)` : ''}${criteria.maxBudget ? ` under ₹${criteria.maxBudget}/night` : ''}. Top match: **${top.property.title}** (${top.matchReason}).`;
+    explanation = `I found authentic verified options matching your request for ${criteria.destination || 'India'}${criteria.guests ? ` (${criteria.guests} guests)` : ''}${criteria.maxBudget ? ` under ₹${criteria.maxBudget}/night` : ''}. Top match: **${top.property.title}** (${top.matchReason}).`;
   } else if (!isExactMatch && criteria.destination) {
     explanation = `I could not find an exact match in ${criteria.destination} with those exact criteria right now. Here are the closest available options on THIKANA:`;
   } else {

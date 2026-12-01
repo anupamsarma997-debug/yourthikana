@@ -8,7 +8,8 @@ Use the links below as the authoritative public entry points. Availability, pric
 
 ## Main website
 
-- [YourThikana homepage](https://mythikana.vercel.app/): Main platform entry point and live accommodation discovery.
+- [YourThikana homepage](https://mythikana.vercel.app/): India-wide platform entry point and live accommodation discovery.
+- [India accommodation guide](https://mythikana.vercel.app/india): Overview of supported accommodation discovery across all Indian states and union territories.
 - [Assam accommodation guide](https://mythikana.vercel.app/assam): Destination overview and links to Assam city guides.
 - [Northeast India guide](https://mythikana.vercel.app/northeast-india): Regional destination overview.
 

@@ -52,15 +52,20 @@ interface ChatMessage {
 }
 
 const POPULAR_DESTINATIONS = [
-  'All Northeast',
-  'Kaziranga',
-  'Cherrapunji',
-  'Tawang',
-  'Majuli Island',
-  'Kohima',
-  'Gangtok',
+  'All India',
+  'Delhi',
+  'Mumbai',
+  'Goa',
+  'Jaipur',
+  'Manali',
+  'Srinagar',
+  'Varanasi',
+  'Bengaluru',
+  'Kochi',
+  'Kolkata',
+  'Guwahati',
   'Shillong',
-  'Guwahati'
+  'Kaziranga'
 ];
 
 const SUGGESTED_QUICK_ACTIONS = [
@@ -90,9 +95,9 @@ export const AIAssistantModal: React.FC<AIAssistantModalProps> = ({
     {
       id: 'welcome_msg',
       sender: 'ai',
-      text: `Khulumkha! Namaskar! 🙏 I am **THIKANA AI Mitra**, your Northeast Stay Discovery Assistant.
+      text: `Khulumkha! Namaskar! 🙏 I am **THIKANA AI Mitra**, your India-wide Stay Discovery Assistant.
 
-I search authentic, verified homestays, Chang Ghar bamboo stays, and eco cottages across **Assam, Meghalaya, Arunachal Pradesh, Sikkim, Nagaland, Mizoram, Manipur & Tripura** — connecting you directly with local hosts on WhatsApp with **zero middleman commission**.
+I help you discover hotels, homestays, resorts, cottages, hostels, PGs and monthly rooms across **India** wherever owners have published listings. Contact hosts directly on WhatsApp with **zero middleman commission**.
 
 Tell me where you want to travel, your budget, or who is travelling with you! *(English, हिंदी, or Hinglish)*`,
       timestamp: new Date()

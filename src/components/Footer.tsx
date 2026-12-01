@@ -67,7 +67,7 @@ export const Footer: React.FC<FooterProps> = ({ onRoleChange, onOpenAddProperty 
           {/* Popular Northeast Destinations */}
           <div>
             <h5 className="font-extrabold text-white uppercase tracking-wider mb-3 text-[11px]">
-              Top Northeast Destinations
+              Popular India Destinations
             </h5>
             <ul className="space-y-2 text-slate-300">
               <li><a href="/guwahati" className="inline-flex min-h-11 items-center hover:text-emerald-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-400">Guwahati, Assam</a></li>

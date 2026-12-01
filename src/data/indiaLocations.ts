@@ -22,7 +22,7 @@ export const INDIA_CITIES = [
   'Aizawl', 'Lunglei', 'Champhai', 'Kolasib',
   'Kohima', 'Dimapur', 'Mokokchung', 'Wokha', 'Tuensang', 'Mon',
   'Gangtok', 'Namchi', 'Gyalshing', 'Mangan', 'Pelling', 'Ravangla',
-  'Agartala', 'Udaipur', 'Dharmanagar', 'Kailashahar',
+  'Agartala', 'Dharmanagar', 'Kailashahar',
   // North India
   'Delhi', 'New Delhi', 'Gurugram', 'Noida', 'Faridabad', 'Ghaziabad',
   'Chandigarh', 'Amritsar', 'Ludhiana', 'Jalandhar', 'Patiala',

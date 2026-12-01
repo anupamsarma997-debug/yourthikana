@@ -106,6 +106,7 @@ async function configureServer() {
       if (!firebaseProject) return res.status(503).json({ error: 'Firebase project is not configured.' });
       const application = await firestoreDocument(firebaseToken.token, firebaseProject, collectionName, applicationId);
       if (!application || getStringField(application, 'ownerUid') !== user.uid) return res.status(403).json({ error: 'You do not own this application.' });
+      if (collectionName === 'properties' && !['pending', 'rejected'].includes(getStringField(application, 'status'))) return res.status(403).json({ error: 'Property documents can only be uploaded for a listing awaiting Admin review.' });
       const drive = await googleAccessToken(serviceAccount, 'https://www.googleapis.com/auth/drive');
       const boundary = 'thikana_' + Math.random().toString(16).slice(2);
       const metadata = JSON.stringify({ name: `${category}-${Date.now()}-${fileName}`, mimeType,

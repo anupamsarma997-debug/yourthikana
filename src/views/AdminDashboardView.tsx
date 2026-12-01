@@ -432,7 +432,7 @@ export const AdminDashboardView: React.FC = () => {
                   <th className="p-3">Location</th>
                   <th className="p-3">Status</th>
                   <th className="p-3">Badges</th>
-                  <th className="p-3">WhatsApp Proof Review</th>
+                  <th className="p-3">Private Drive Documents</th>
                   <th className="p-3 text-right">Actions</th>
                 </tr>
               </thead>

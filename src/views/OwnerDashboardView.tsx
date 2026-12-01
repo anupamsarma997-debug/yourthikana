@@ -1433,7 +1433,7 @@ export const OwnerDashboardView: React.FC<OwnerDashboardViewProps> = ({
                 <h3 className="text-base sm:text-lg font-black text-slate-900 dark:text-white">
                   {editingPropertyId ? 'Edit Property Listing' : 'Add New Property (Hotel, Homestay, PG, Monthly Rooms)'}
                 </h3>
-                <p className="text-[11px] text-slate-500">Fill details & publish directly to THIKANA marketplace.</p>
+                <p className="text-[11px] text-slate-500">Submit your property details and proof documents for admin review. Your listing becomes public only after approval.</p>
               </div>
               <button
                 type="button"

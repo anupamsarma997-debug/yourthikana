@@ -127,7 +127,7 @@ export const AdminDashboardView: React.FC = () => {
 
     // Run each migration transactionally. React StrictMode or rapid snapshots can
     // invoke this effect more than once; the transaction re-check prevents a
-    // second run from resetting an already-created six-month trial.
+    // second run from resetting an already-created twelve-month trial.
     const legacyTrials = properties.filter(property =>
       property.status === 'active' && (!property.subscriptionTrialEndsAtTimestamp || !property.subscriptionExpiresAtTimestamp)
     );
@@ -153,7 +153,7 @@ export const AdminDashboardView: React.FC = () => {
         const validEnd = parsedEnd && Number.isFinite(parsedEnd.getTime()) ? parsedEnd : null;
 
         // Preserve a valid legacy end date. If only the start exists, derive the
-        // end at six calendar months. If neither exists, grant six months from
+        // end at twelve calendar months. If neither exists, grant twelve months from
         // this one-time migration.
         const trialStart = validStart
           ? validStart
@@ -161,10 +161,10 @@ export const AdminDashboardView: React.FC = () => {
             ? addCalendarMonths(validEnd, -6)
             : now;
         const trialEnd = validStart
-          ? addCalendarMonths(validStart, 6)
+          ? addCalendarMonths(validStart, 12)
           : validEnd
             ? validEnd
-            : addCalendarMonths(now, 6);
+            : addCalendarMonths(now, 12);
         const trialStatus = trialEnd.getTime() > now.getTime() ? 'trial' : 'expired';
 
         transaction.update(propertyRef, {

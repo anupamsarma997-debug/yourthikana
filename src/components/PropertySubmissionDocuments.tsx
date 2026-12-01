@@ -31,7 +31,7 @@ export const PropertySubmissionDocuments: React.FC<{
         })));
         if (!cancelled) {
           setDocuments(items);
-          setError('');
+          setError(items.length ? '' : 'No documents uploaded.');
         }
       } catch (cause: any) {
         if (!cancelled) {

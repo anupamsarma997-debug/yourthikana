@@ -500,7 +500,7 @@ export function searchAndRankProperties(
   } else if (!isExactMatch && criteria.destination) {
     explanation = `I could not find an exact match in ${criteria.destination} with those exact criteria right now. Here are the closest available options on THIKANA:`;
   } else {
-    explanation = `Here are our top rated authentic Northeast homestays and eco lodges available for direct WhatsApp booking:`;
+    explanation = `Here are the currently available owner-published stays on THIKANA for direct WhatsApp contact:`;
   }
 
   return {

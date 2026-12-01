@@ -619,7 +619,6 @@ export const OwnerDashboardView: React.FC<OwnerDashboardViewProps> = ({
   };
 
   // Open the founder's WhatsApp chat directly with the complete property form text.
-  // WhatsApp click-to-chat cannot attach browser-selected files; owners attach proof files manually.
   // Property photos are intentionally excluded from the WhatsApp message.
   // Save Property Form Submit
   const handleSaveProperty = async (e: React.FormEvent) => {
@@ -1467,14 +1466,14 @@ export const OwnerDashboardView: React.FC<OwnerDashboardViewProps> = ({
                 <label htmlFor="property-proof-documents" className="flex items-center gap-2 text-xs font-extrabold text-slate-800 dark:text-slate-100">
                   <Upload className="h-4 w-4 text-emerald-600" /> Property Verification Documents <span className="text-rose-500">*</span>
                 </label>
-                <p className="mt-1 text-[11px] leading-5 text-slate-600 dark:text-slate-300">Select an electricity bill, property tax receipt, trade licence, hotel registration, police verification or owner authorisation proof. After submitting, the admin WhatsApp chat opens with all property details. Attach these documents manually in that chat. Hide personal ID numbers before sending.</p>
+                <p className="mt-1 text-[11px] leading-5 text-slate-600 dark:text-slate-300">Select an electricity bill, property tax receipt, trade licence, hotel registration, police verification or owner authorisation proof. Files upload to a private Google Drive folder and only the verified YourThikana Admin can view or download them. Hide personal ID numbers where possible.</p>
                 <input id="property-proof-documents" type="file" multiple accept="image/jpeg,image/png,image/webp,application/pdf"
                   disabled={Boolean(editingPropertyId && !properties.some(property => property.id === editingPropertyId && ['pending', 'rejected'].includes(property.status)))}
                   onChange={event => setPropertyDocumentFiles(Array.from(event.target.files || []))}
                   className="mt-2 block min-h-12 w-full rounded-xl border border-dashed border-slate-300 bg-white p-2 text-xs text-slate-700 file:mr-2 file:min-h-10 file:rounded-lg file:border-0 file:bg-emerald-100 file:px-3 file:font-bold file:text-emerald-800 disabled:opacity-50 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200" />
                 {editingPropertyId && properties.some(property => property.id === editingPropertyId && !['pending', 'rejected'].includes(property.status)) && <p className="mt-1 text-[10px] text-slate-500">Documents can only be added while a listing is awaiting approval or correction.</p>}
                 {propertyDocumentFiles.length > 0 && <p className="mt-2 break-words text-[11px] font-bold text-emerald-700 dark:text-emerald-300">{propertyDocumentFiles.length} file(s) selected: {propertyDocumentFiles.map(file => file.name).join(', ')}</p>}
-                <p className="mt-1 text-[10px] text-slate-500 dark:text-slate-400">Maximum 5 files · JPG, PNG, WEBP or PDF · 8 MB each. Files are not uploaded to Firebase. WhatsApp opens directly with property details; attach the selected documents manually before sending.</p>
+                <p className="mt-1 text-[10px] text-slate-500 dark:text-slate-400">Maximum 5 files · JPG, PNG, WEBP or PDF · 4 MB each. Documents are stored privately in Google Drive; no public sharing link is created.</p>
                 {!editingPropertyId && <p className="mt-1 text-[10px] font-bold text-rose-600 dark:text-rose-400">At least one document is required to submit a new property.</p>}
               </div>
 

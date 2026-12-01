@@ -78,7 +78,7 @@ service cloud.firestore {
       request.resource.data.formattedMessage.size() <= 5000;
     }
 
-    // SEARCH BOOST — WhatsApp proof review and independent payment confirmation.
+    // SEARCH BOOST — private Drive evidence review and independent payment confirmation.
     match /searchBoostApplications/{applicationId} {
       allow create: if signedIn() &&
         request.resource.data.keys().hasAll([

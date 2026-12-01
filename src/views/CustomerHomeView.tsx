@@ -555,7 +555,7 @@ export const CustomerHomeView: React.FC<CustomerHomeViewProps> = ({
             No Properties Found Matching Your Criteria
           </h3>
           <p className="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto">
-            No homestays match the selected city, search keyword, or price range. Try clearing your filters to explore all listings across Northeast India.
+            No homestays match the selected city, search keyword, or price range. Try clearing your filters to explore all available listings across India.
           </p>
           <button
             onClick={resetAllFilters}

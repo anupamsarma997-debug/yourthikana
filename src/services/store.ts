@@ -1,11 +1,10 @@
 import { Property, RoomType, BannerAd, User, UserRole, BookingEnquiry, SubscriptionTransaction, PropertyType, PropertyVisit, PropertyLead } from '../types';
 import { INITIAL_USERS, INITIAL_PROPERTIES, INITIAL_ROOMS, INITIAL_BANNERS, INITIAL_TRANSACTIONS } from '../data/initialData';
-import { db, auth, isFirebaseConfigured, firebaseConfigError } from '../lib/firebase';
+import { db, auth, storage, isFirebaseConfigured, firebaseConfigError } from '../lib/firebase';
 import { collection, doc, setDoc, deleteDoc, onSnapshot, query, where, getDoc, getDocs, runTransaction, Timestamp } from 'firebase/firestore';
 import { onAuthStateChanged, signOut } from 'firebase/auth';
 import { isSubscriptionAccessActive } from '../utils/subscriptionAccess';
 import { listAll, ref } from 'firebase/storage';
-import { storage } from '../lib/firebase';
 
 const STORAGE_KEYS = {
   USERS: 'thikana_users_v1',

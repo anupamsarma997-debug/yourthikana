@@ -516,7 +516,7 @@ export const CustomerHomeView: React.FC<CustomerHomeViewProps> = ({
             )}
           </h2>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            Showing {filteredProperties.length} properties {selectedCity !== 'All Locations' ? `in ${selectedCity}` : 'across Northeast India'}
+            Showing {filteredProperties.length} properties {selectedCity !== 'All Locations' ? `in ${selectedCity}` : 'across India'}
           </p>
         </div>
 
@@ -572,7 +572,7 @@ export const CustomerHomeView: React.FC<CustomerHomeViewProps> = ({
 
       {/* Crawlable internal links to the independently rendered destination guides. */}
       <section aria-labelledby="popular-destinations-heading" className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-5 space-y-3">
-        <h2 id="popular-destinations-heading" className="text-lg font-extrabold text-slate-900 dark:text-white">Explore Northeast India destinations</h2>
+        <h2 id="popular-destinations-heading" className="text-lg font-extrabold text-slate-900 dark:text-white">Explore destinations across India</h2>
         <p className="text-sm text-slate-600 dark:text-slate-300">Read destination guides, then open YourThikana to explore available property listings and contact hosts directly.</p>
         <nav aria-label="Popular destination guides" className="flex flex-wrap gap-2">
           <a className="min-h-11 inline-flex items-center rounded-xl border border-slate-300 dark:border-slate-600 px-4 py-2 text-sm font-semibold text-slate-800 dark:text-slate-100 hover:border-emerald-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-500" href="/guwahati">Guwahati, Assam</a>

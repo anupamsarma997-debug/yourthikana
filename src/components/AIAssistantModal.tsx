@@ -256,7 +256,7 @@ Tell me where you want to travel, your budget, or who is travelling with you! *(
         {
           id: 'ai_err_' + Date.now(),
           sender: 'ai',
-          text: 'I ran into an issue connecting with the discovery service, but here are our top verified Northeast homestays on THIKANA for direct WhatsApp booking:',
+          text: 'I ran into an issue connecting with the discovery service, but here are the currently available owner-published stays on THIKANA for direct WhatsApp contact:',
           properties: searchAndRankProperties(store.getProperties(), {}).matches,
           timestamp: new Date()
         }
@@ -347,7 +347,7 @@ Tell me where you want to travel, your budget, or who is travelling with you! *(
                 </span>
               </div>
               <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">
-                Your Northeast Stay Discovery Assistant
+                Your India-wide Stay Discovery Assistant
               </p>
             </div>
           </div>
@@ -406,7 +406,7 @@ Tell me where you want to travel, your budget, or who is travelling with you! *(
                   value={currentCriteria.destination || ''}
                   onChange={(e) => {
                     const dest = e.target.value;
-                    processQuery(dest ? `Show stays in ${dest}` : 'Show all Northeast stays', {
+                    processQuery(dest ? `Show stays in ${dest}` : 'Show all stays across India', {
                       destination: dest || undefined
                     });
                   }}
@@ -511,7 +511,7 @@ Tell me where you want to travel, your budget, or who is travelling with you! *(
                 {m.properties && m.properties.length > 0 && (
                   <div className="pt-2 space-y-3">
                     <div className="flex items-center justify-between text-[11px] font-extrabold text-slate-500 dark:text-slate-400 uppercase tracking-wider pb-1 border-b border-slate-200 dark:border-slate-700">
-                      <span>{m.isFallback ? 'Closest Available Northeast Stays:' : 'Matching THIKANA Stays:'}</span>
+                      <span>{m.isFallback ? 'Closest Available THIKANA Stays:' : 'Matching THIKANA Stays:'}</span>
                       <span>{m.properties.length} Options</span>
                     </div>
 

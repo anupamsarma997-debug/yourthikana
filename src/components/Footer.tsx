@@ -28,7 +28,7 @@ export const Footer: React.FC<FooterProps> = ({ onRoleChange, onOpenAddProperty 
                 List Your Property on THIKANA — First 1 Year Free
               </h4>
               <p className="text-xs text-slate-300">
-                After the free 6-month trial, platform subscription is ₹1,000/property/month. Guests contact you directly on WhatsApp with zero booking commission.
+                After the free 12-month trial, platform subscription is ₹1,000/property/month. Guests contact you directly on WhatsApp with zero booking commission.
               </p>
             </div>
           </div>

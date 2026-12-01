@@ -64,19 +64,20 @@ export const Footer: React.FC<FooterProps> = ({ onRoleChange, onOpenAddProperty 
             </div>
           </div>
 
-          {/* Popular Northeast Destinations */}
+          {/* Popular India Destinations */}
           <div>
             <h5 className="font-extrabold text-white uppercase tracking-wider mb-3 text-[11px]">
               Popular India Destinations
             </h5>
             <ul className="space-y-2 text-slate-300">
+              <li><a href="/delhi" className="inline-flex min-h-11 items-center hover:text-emerald-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-400">Delhi</a></li>
+              <li><a href="/mumbai" className="inline-flex min-h-11 items-center hover:text-emerald-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-400">Mumbai, Maharashtra</a></li>
+              <li><a href="/jaipur" className="inline-flex min-h-11 items-center hover:text-emerald-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-400">Jaipur, Rajasthan</a></li>
+              <li><a href="/goa" className="inline-flex min-h-11 items-center hover:text-emerald-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-400">Goa</a></li>
+              <li><a href="/manali" className="inline-flex min-h-11 items-center hover:text-emerald-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-400">Manali, Himachal Pradesh</a></li>
+              <li><a href="/bengaluru" className="inline-flex min-h-11 items-center hover:text-emerald-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-400">Bengaluru, Karnataka</a></li>
+              <li><a href="/kolkata" className="inline-flex min-h-11 items-center hover:text-emerald-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-400">Kolkata, West Bengal</a></li>
               <li><a href="/guwahati" className="inline-flex min-h-11 items-center hover:text-emerald-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-400">Guwahati, Assam</a></li>
-              <li><a href="/shillong" className="inline-flex min-h-11 items-center hover:text-emerald-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-400">Shillong, Meghalaya</a></li>
-              <li><a href="/dibrugarh" className="inline-flex min-h-11 items-center hover:text-emerald-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-400">Dibrugarh, Assam</a></li>
-              <li><a href="/kaziranga" className="inline-flex min-h-11 items-center hover:text-emerald-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-400">Kaziranga, Assam</a></li>
-              <li><a href="/tawang" className="inline-flex min-h-11 items-center hover:text-emerald-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-400">Tawang, Arunachal Pradesh</a></li>
-              <li><a href="/gangtok" className="inline-flex min-h-11 items-center hover:text-emerald-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-400">Gangtok, Sikkim</a></li>
-              <li><a href="/cherrapunji-sohra" className="inline-flex min-h-11 items-center hover:text-emerald-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-400">Sohra & Cherrapunji, Meghalaya</a></li>
             </ul>
           </div>
 

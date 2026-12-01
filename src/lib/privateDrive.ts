@@ -1,7 +1,7 @@
 import { auth } from './firebase';
 
 export type PrivateDocumentCategory = 'property_document' | 'payment_screenshot';
-export type PrivateApplicationCollection = 'verificationApplications' | 'searchBoostApplications' | 'subscriptionApplications';
+export type PrivateApplicationCollection = 'properties' | 'verificationApplications' | 'searchBoostApplications' | 'subscriptionApplications';
 
 export type PrivateDriveFile = {
   id: string;

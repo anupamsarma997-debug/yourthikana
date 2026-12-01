@@ -4,6 +4,7 @@ import { store } from '../services/store';
 import { auth } from '../lib/firebase';
 import { isSearchBoostActive } from '../utils/propertyBadges';
 import { uploadPropertyPhoto } from '../services/uploadPropertyImage';
+import { uploadPrivateDocument } from '../lib/privateDrive';
 import { BlueTickOwnerPanel } from '../components/BlueTickOwnerPanel';
 import { SearchBoostOwnerPanel } from '../components/SearchBoostOwnerPanel';
 import { MonthlySubscriptionOwnerPanel } from '../components/MonthlySubscriptionOwnerPanel';
@@ -620,58 +621,6 @@ export const OwnerDashboardView: React.FC<OwnerDashboardViewProps> = ({
   // Open the founder's WhatsApp chat directly with the complete property form text.
   // WhatsApp click-to-chat cannot attach browser-selected files; owners attach proof files manually.
   // Property photos are intentionally excluded from the WhatsApp message.
-  const openWhatsAppPropertySubmission = (propertyId: string, user: User) => {
-    const fbUser = auth?.currentUser;
-    const documentNames = propertyDocumentFiles.map((file, index) => `${index + 1}. ${file.name}`);
-    const details = [
-      'YOURTHIKANA — PROPERTY VERIFICATION SUBMISSION',
-      '',
-      `Property ID: ${propertyId}`,
-      `Submission Date: ${new Date().toLocaleString('en-IN')}`,
-      '',
-      'PROPERTY DETAILS',
-      `Property Name: ${title.trim() || 'Not provided'}`,
-      `Property Type: ${propertyType}`,
-      `Description: ${description.trim() || 'Not provided'}`,
-      `Full Address: ${address.trim() || 'Not provided'}`,
-      `City: ${city.trim() || 'Not provided'}`,
-      `State: ${stateName.trim() || 'Not provided'}`,
-      `Latitude: ${latitude ?? 'Not provided'}`,
-      `Longitude: ${longitude ?? 'Not provided'}`,
-      `Google Maps Link: ${googleMapUrl.trim() || 'Not provided'}`,
-      `Nearby Attractions: ${nearbyAttractions.trim() || 'Not provided'}`,
-      `Check-in Time: ${checkInTime || 'Not provided'}`,
-      `Check-out Time: ${checkOutTime || 'Not provided'}`,
-      `Video Link: ${videoUrl.trim() || 'Not provided'}`,
-      '',
-      'INITIAL ROOM DETAILS',
-      `Room Name: ${roomName.trim() || 'Not provided'}`,
-      `Price Per Night: ${pricePerNight === '' ? 'Not provided' : `INR ${pricePerNight}`}`,
-      `Discount Price: ${discountPrice === '' ? 'Not provided' : `INR ${discountPrice}`}`,
-      `Maximum Guests: ${maxGuests === '' ? 'Not provided' : maxGuests}`,
-      `Room Description: ${roomDescription.trim() || 'Not provided'}`,
-      `Room Size: ${roomSize.trim() || 'Not provided'}`,
-      `Bed Type: ${bedType.trim() || 'Not provided'}`,
-      `Room & Property Amenities: ${roomAmenities.trim() || 'Not provided'}`,
-      '',
-      'OWNER DETAILS',
-      `Owner Name: ${user.name || 'Not provided'}`,
-      `Owner Email: ${fbUser?.email || user.email || 'Not provided'}`,
-      `Owner Phone: ${ownerPhoneInput.trim() || 'Not provided'}`,
-      `Owner WhatsApp: ${ownerWhatsAppInput.trim() || ownerPhoneInput.trim() || 'Not provided'}`,
-      `Owner Firebase UID: ${fbUser?.uid || 'Not provided'}`,
-      '',
-      'VERIFICATION DOCUMENTS TO ATTACH IN THIS CHAT',
-      ...(documentNames.length ? documentNames : ['No file selected in the website form']),
-      '',
-      'IMPORTANT: Attach the verification documents manually in this WhatsApp chat, then press Send.',
-      'Property photos are intentionally NOT included.',
-      'Keep the Property ID in this submission so the documents can be matched to the correct listing.',
-    ];
-    const message = details.join('\n');
-    window.location.assign(`https://wa.me/919101280465?text=${encodeURIComponent(message)}`);
-  };
-
   // Save Property Form Submit
   const handleSaveProperty = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -735,9 +684,9 @@ export const OwnerDashboardView: React.FC<OwnerDashboardViewProps> = ({
       return;
     }
     if (propertyDocumentFiles.length > 5 || propertyDocumentFiles.some(file =>
-      !allowedDocumentTypes.includes(file.type) || file.size <= 0 || file.size > 8 * 1024 * 1024
+      !allowedDocumentTypes.includes(file.type) || file.size <= 0 || file.size > 4 * 1024 * 1024
     )) {
-      setFormError('Upload up to 5 files only. Accepted formats: JPG, PNG, WEBP or PDF; maximum 8 MB per file.');
+      setFormError('Upload up to 5 files only. Accepted formats: JPG, PNG, WEBP or PDF; maximum 4 MB per file.');
       return;
     }
 
@@ -801,10 +750,10 @@ export const OwnerDashboardView: React.FC<OwnerDashboardViewProps> = ({
           return;
         }
         if (propertyDocumentFiles.length > 0) {
-          openWhatsAppPropertySubmission(editingPropertyId, user);
-          return;
+          for (const file of propertyDocumentFiles) await uploadPrivateDocument(file, 'properties', editingPropertyId, 'property_document');
+          setPropertyDocumentFiles([]);
         }
-        alert('Property updated successfully!');
+        alert(propertyDocumentFiles.length > 0 ? 'Property updated and verification documents uploaded privately. Admin can review them.' : 'Property updated successfully!');
       } else {
         // Create New
         const newProp = await store.addProperty({
@@ -835,7 +784,7 @@ export const OwnerDashboardView: React.FC<OwnerDashboardViewProps> = ({
             ? roomAmenities.split(',').map((s) => s.trim()).filter(Boolean)
             : [];
 
-          store.addRoomType({
+          await store.addRoomType({
             propertyId: newProp.id,
             roomName: roomName || 'Standard Room',
             pricePerNight: numPrice,
@@ -846,8 +795,13 @@ export const OwnerDashboardView: React.FC<OwnerDashboardViewProps> = ({
             roomSize: roomSize || '',
             bedType: bedType || '',
           });
+          if (propertyDocumentFiles.length > 0) {
+            for (const file of propertyDocumentFiles) await uploadPrivateDocument(file, 'properties', newProp.id, 'property_document');
+            setPropertyDocumentFiles([]);
+          }
+          setFilterMode('my');
           setIsFormOpen(false);
-          openWhatsAppPropertySubmission(newProp.id, user);
+          alert('Property submitted successfully. Your listing is pending Admin approval. Verification documents are stored privately and only Admin can view them.');
           return;
         }
 

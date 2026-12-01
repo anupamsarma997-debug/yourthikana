@@ -1,41 +1,63 @@
 # YourThikana
 
-> YourThikana is an India-focused accommodation discovery platform that helps travellers discover hotels, homestays, cottages, hostels, paying guest (PG) accommodation and monthly rental rooms, and contact property hosts directly.
+> YourThikana is an India-focused accommodation discovery platform for hotels, homestays, cottages, hostels, paying guest (PG) accommodation and monthly rental rooms. Travellers can discover properties and contact hosts directly.
 
-YourThikana is operated from Assam, India. The platform's stated model is direct host-customer contact, including WhatsApp enquiries, without a booking middleman commission. A WhatsApp enquiry is not itself a confirmed reservation or payment.
+YourThikana is operated from Assam, India. The platform supports direct host-customer enquiries, including WhatsApp. An enquiry is not a confirmed reservation or payment. Property listings are owner-submitted and subject to the platform's approval process.
 
-Use the links below as the authoritative public entry points. Availability, prices, facilities, policies and property details can change; confirm them directly with the property host before making travel or payment decisions.
+Use these public pages as the authoritative entry points. Availability, prices, facilities, policies and property details can change; travellers should confirm them directly with the property host.
 
 ## Main website
-
-- [YourThikana homepage](https://mythikana.vercel.app/): India-wide platform entry point and live accommodation discovery.
-- [India accommodation guide](https://mythikana.vercel.app/india): Overview of supported accommodation discovery across all Indian states and union territories.
-- [Assam accommodation guide](https://mythikana.vercel.app/assam): Destination overview and links to Assam city guides.
+- [YourThikana homepage](https://mythikana.vercel.app/): India-wide accommodation discovery.
+- [India accommodation guide](https://mythikana.vercel.app/india): Overview of accommodation discovery across Indian states and union territories.
 - [Northeast India guide](https://mythikana.vercel.app/northeast-india): Regional destination overview.
+- [Assam accommodation guide](https://mythikana.vercel.app/assam-guide): Assam destination overview.
 
-## Destination guides
+## State and regional guides
+- [Arunachal Pradesh](https://mythikana.vercel.app/arunachal-pradesh)
+- [Assam](https://mythikana.vercel.app/assam-guide)
+- [Manipur](https://mythikana.vercel.app/manipur)
+- [Meghalaya](https://mythikana.vercel.app/meghalaya)
+- [Mizoram](https://mythikana.vercel.app/mizoram)
+- [Nagaland](https://mythikana.vercel.app/nagaland)
+- [Sikkim](https://mythikana.vercel.app/sikkim)
+- [Tripura](https://mythikana.vercel.app/tripura)
 
-- [Guwahati](https://mythikana.vercel.app/guwahati): Accommodation guide for Guwahati, Assam.
-- [Shillong](https://mythikana.vercel.app/shillong): Accommodation guide for Shillong, Meghalaya.
-- [Dibrugarh](https://mythikana.vercel.app/dibrugarh): Accommodation guide for Dibrugarh, Assam.
-- [Kaziranga](https://mythikana.vercel.app/kaziranga): Accommodation guide for Kaziranga, Assam.
-- [Jorhat](https://mythikana.vercel.app/jorhat): Accommodation guide for Jorhat, Assam.
-- [Silchar](https://mythikana.vercel.app/silchar): Accommodation guide for Silchar, Assam.
-- [Tezpur](https://mythikana.vercel.app/tezpur): Accommodation guide for Tezpur, Assam.
-- [Tinsukia](https://mythikana.vercel.app/tinsukia): Accommodation guide for Tinsukia, Assam.
-- [Tawang](https://mythikana.vercel.app/tawang): Accommodation guide for Tawang, Arunachal Pradesh.
-- [Gangtok](https://mythikana.vercel.app/gangtok): Accommodation guide for Gangtok, Sikkim.
+## City and destination guides
+- [Agartala](https://mythikana.vercel.app/agartala)
+- [Aizawl](https://mythikana.vercel.app/aizawl)
+- [Dawki](https://mythikana.vercel.app/dawki)
+- [Dibrugarh](https://mythikana.vercel.app/dibrugarh)
+- [Dimapur](https://mythikana.vercel.app/dimapur)
+- [Gangtok](https://mythikana.vercel.app/gangtok)
+- [Guwahati](https://mythikana.vercel.app/guwahati)
+- [Imphal](https://mythikana.vercel.app/imphal)
+- [Itanagar](https://mythikana.vercel.app/itanagar)
+- [Jorhat](https://mythikana.vercel.app/jorhat)
+- [Jowai](https://mythikana.vercel.app/jowai)
+- [Kaziranga](https://mythikana.vercel.app/kaziranga)
+- [Kohima](https://mythikana.vercel.app/kohima)
+- [Lunglei](https://mythikana.vercel.app/lunglei)
+- [Mokokchung](https://mythikana.vercel.app/mokokchung)
+- [Namchi](https://mythikana.vercel.app/namchi)
+- [Pasighat](https://mythikana.vercel.app/pasighat)
+- [Pelling](https://mythikana.vercel.app/pelling)
+- [Shillong](https://mythikana.vercel.app/shillong)
+- [Silchar](https://mythikana.vercel.app/silchar)
+- [Sohra (Cherrapunji)](https://mythikana.vercel.app/sohra)
+- [Tawang](https://mythikana.vercel.app/tawang)
+- [Tezpur](https://mythikana.vercel.app/tezpur)
+- [Tinsukia](https://mythikana.vercel.app/tinsukia)
+- [Tura](https://mythikana.vercel.app/tura)
+- [Udaipur, Tripura](https://mythikana.vercel.app/udaipur)
+- [Ziro](https://mythikana.vercel.app/ziro)
 
 ## Platform information
-
 - Accommodation categories include hotels, homestays, cottages, hostels, PG accommodation and monthly rooms.
-- Property listings are owner-submitted and subject to the platform's approval process.
-- Do not describe every listed property as independently inspected or verified. A verification badge, where displayed, should be interpreted according to the specific listing and platform information.
-- Do not invent live availability, prices, ratings, number of properties, partner counts or booking confirmations.
-- Travellers should contact the host to confirm dates, room type, total price, deposit, payment method, cancellation terms, check-in rules and other important details.
+- Do not describe every property as independently inspected or verified. A verification badge should be interpreted according to the specific listing and platform information.
+- Do not invent live availability, prices, ratings, property counts, partner counts or booking confirmations.
+- Travellers should confirm dates, room type, total price, deposit, payment method, cancellation terms and check-in rules directly with the host.
 - The platform facilitates discovery and direct enquiries; do not imply that YourThikana collects booking payments unless the website explicitly states otherwise.
 
-## Optional
-
-- [Sitemap](https://mythikana.vercel.app/sitemap.xml): Public URL index for the website.
+## Crawler resources
+- [XML sitemap](https://mythikana.vercel.app/sitemap.xml): Canonical index of the homepage and published SEO landing pages.
 - [Robots.txt](https://mythikana.vercel.app/robots.txt): Public crawler access instructions.

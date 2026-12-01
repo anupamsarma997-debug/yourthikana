@@ -2,18 +2,18 @@ import React, { useEffect, useState } from 'react';
 import { FileImage, RefreshCw, Download } from 'lucide-react';
 import { listPrivateDocuments, openPrivateDocument, type PrivateApplicationCollection, type PrivateDriveFile } from '../lib/privateDrive';
 
-export const PrivateDriveEvidence: React.FC<{ collection: PrivateApplicationCollection; applicationId: string }> = ({ collection, applicationId }) => {
+export const PrivateDriveEvidence: React.FC<{ collection: PrivateApplicationCollection; applicationId: string; onCount?: (count: number) => void }> = ({ collection, applicationId, onCount }) => {
   const [files, setFiles] = useState<PrivateDriveFile[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [opening, setOpening] = useState('');
   const load = async () => {
     setLoading(true); setError('');
-    try { setFiles(await listPrivateDocuments(collection, applicationId)); }
+    try { const rows = await listPrivateDocuments(collection, applicationId); setFiles(rows); onCount?.(rows.filter(file => file.category === 'property_document').length); }
     catch (e: any) { setError(e?.message || 'Private documents load nahi hue.'); }
     finally { setLoading(false); }
   };
-  useEffect(() => { void load(); }, [collection, applicationId]);
+  useEffect(() => { void load(); }, [collection, applicationId, onCount]);
   const open = async (file: PrivateDriveFile) => {
     setOpening(file.id);
     try { await openPrivateDocument(file.id); }

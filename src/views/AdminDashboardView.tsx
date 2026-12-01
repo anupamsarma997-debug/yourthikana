@@ -192,7 +192,7 @@ export const AdminDashboardView: React.FC = () => {
   const handlePropertyStatus = async (propertyId: string, status: Property['status']) => {
     const property = properties.find(item => item.id === propertyId);
     if (status === 'active' && property?.status === 'pending' && !reviewedPropertyIds.includes(propertyId)) {
-      alert('Please download and review the owner\'s property proof documents, then tick the review confirmation before approving.');
+      alert('Please check the matching property proof documents in the YourThikana admin WhatsApp chat, then tick the review confirmation before approving.');
       return;
     }
     const result = await store.setPropertyStatus(propertyId, status);

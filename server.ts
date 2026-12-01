@@ -95,7 +95,7 @@ async function configureServer() {
       const category = String(req.headers['x-document-category'] || '');
       const fileName = String(req.headers['x-file-name'] || 'document').replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 120);
       const mimeType = String(req.headers['x-file-mime'] || '');
-      const allowedCollections = ['verificationApplications', 'searchBoostApplications', 'subscriptionApplications'];
+      const allowedCollections = ['properties', 'verificationApplications', 'searchBoostApplications', 'subscriptionApplications'];
       const allowedTypes = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'];
       if (!allowedCollections.includes(collectionName) || !/^[A-Za-z0-9_-]{8,160}$/.test(applicationId) ||
           !['property_document', 'payment_screenshot'].includes(category) || !allowedTypes.includes(mimeType) ||
@@ -141,7 +141,7 @@ async function configureServer() {
       const applicationId = String(req.query.applicationId || '');
       const collectionName = String(req.query.collection || '');
       if (!/^[A-Za-z0-9_-]{8,160}$/.test(applicationId) ||
-          !['verificationApplications', 'searchBoostApplications', 'subscriptionApplications'].includes(collectionName))
+          !['properties', 'verificationApplications', 'searchBoostApplications', 'subscriptionApplications'].includes(collectionName))
         return res.status(400).json({ error: 'Invalid application reference.' });
       const q = `'${folderId}' in parents and appProperties has { key='applicationId' and value='${applicationId}' } and appProperties has { key='collectionName' and value='${collectionName}' } and trashed=false`;
       const response = await fetch(`https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(q)}&fields=files(id,name,mimeType,size,createdTime,appProperties)&pageSize=50`, {

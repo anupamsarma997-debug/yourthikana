@@ -13,7 +13,7 @@ export const PrivateDriveEvidence: React.FC<{ collection: PrivateApplicationColl
     catch (e: any) { setError(e?.message || 'Private documents load nahi hue.'); }
     finally { setLoading(false); }
   };
-  useEffect(() => { void load(); }, [collection, applicationId, onCount]);
+  useEffect(() => { void load(); }, [collection, applicationId]);
   const open = async (file: PrivateDriveFile) => {
     setOpening(file.id);
     try { await openPrivateDocument(file.id); }

@@ -95,7 +95,7 @@ service cloud.firestore {
         request.resource.data.status == 'awaiting_payment' &&
         request.resource.data.paymentStatus == 'pending' &&
         request.resource.data.paymentUtr == '' &&
-        request.resource.data.proofSubmissionMethod == 'whatsapp_share' &&
+        request.resource.data.proofSubmissionMethod == 'private_drive' &&
         request.resource.data.proofStatus == 'awaiting_payment' &&
         request.resource.data.submittedAt is timestamp &&
         exists(/databases/$(database)/documents/properties/$(request.resource.data.propertyId)) &&
@@ -118,7 +118,7 @@ service cloud.firestore {
         request.resource.data.paymentUtr is string &&
         request.resource.data.paymentUtr.matches('^[A-Za-z0-9-]{8,30}$') &&
         request.resource.data.paymentSubmittedAt is timestamp &&
-        request.resource.data.proofSubmissionMethod == 'whatsapp_share' &&
+        request.resource.data.proofSubmissionMethod == 'private_drive' &&
         request.resource.data.proofStatus == 'awaiting_manual_review'
       );
       allow delete: if isAdmin();
@@ -142,7 +142,7 @@ service cloud.firestore {
         request.resource.data.status == 'awaiting_payment' &&
         request.resource.data.paymentStatus == 'pending' &&
         request.resource.data.paymentUtr == '' &&
-        request.resource.data.proofSubmissionMethod == 'whatsapp_share' &&
+        request.resource.data.proofSubmissionMethod == 'private_drive' &&
         request.resource.data.proofStatus == 'awaiting_payment' &&
         request.resource.data.submittedAt is timestamp &&
         exists(/databases/$(database)/documents/properties/$(request.resource.data.propertyId)) &&
@@ -167,7 +167,7 @@ service cloud.firestore {
         request.resource.data.paymentUtr is string &&
         request.resource.data.paymentUtr.matches('^[A-Za-z0-9-]{8,30}$') &&
         request.resource.data.paymentSubmittedAt is timestamp &&
-        request.resource.data.proofSubmissionMethod == 'whatsapp_share' &&
+        request.resource.data.proofSubmissionMethod == 'private_drive' &&
         request.resource.data.proofStatus == 'awaiting_manual_review'
       );
       allow delete: if isAdmin();
@@ -297,7 +297,7 @@ service cloud.firestore {
         request.resource.data.documentCount <= 5 &&
         request.resource.data.documentPaths is list &&
         request.resource.data.documentPaths.size() == 0 &&
-        request.resource.data.proofSubmissionMethod == 'whatsapp_share' &&
+        request.resource.data.proofSubmissionMethod == 'private_drive' &&
         request.resource.data.proofStatus == 'awaiting_payment' &&
         request.resource.data.submittedAt is timestamp &&
         exists(/databases/$(database)/documents/properties/$(request.resource.data.propertyId)) &&
@@ -320,7 +320,7 @@ service cloud.firestore {
             request.resource.data.paymentUtr.matches('^[A-Za-z0-9-]{8,30}$') &&
             request.resource.data.paymentSubmittedAt is timestamp &&
             request.resource.data.paymentStatus == 'pending' &&
-            request.resource.data.proofSubmissionMethod == 'whatsapp_share' &&
+            request.resource.data.proofSubmissionMethod == 'private_drive' &&
             request.resource.data.proofStatus == 'awaiting_manual_review'
           ) ||
           (

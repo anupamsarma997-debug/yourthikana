@@ -276,7 +276,7 @@ service cloud.firestore {
       allow update, delete: if isAdmin();
     }
 
-    // BLUE TICK — owner applies in Firestore, proof is reviewed manually through WhatsApp.
+    // BLUE TICK — owner uploads evidence to private Drive; only the verified admin can review it.
     match /verificationApplications/{applicationId} {
       allow create: if signedIn() &&
         request.resource.data.keys().hasAll([

@@ -35,7 +35,7 @@ export const INDIA_CITIES = [
   // West and Central India
   'Mumbai', 'Pune', 'Nagpur', 'Nashik', 'Aurangabad', 'Chhatrapati Sambhajinagar', 'Shirdi', 'Mahabaleshwar', 'Lonavala', 'Kolhapur',
   'Ahmedabad', 'Surat', 'Vadodara', 'Rajkot', 'Dwarka', 'Somnath', 'Bhuj', 'Junagadh',
-  'Panaji', 'Calangute', 'Candolim', 'Baga', 'Margao', 'Vasco da Gama',
+  'Goa', 'Panaji', 'Calangute', 'Candolim', 'Baga', 'Margao', 'Vasco da Gama',
   'Bhopal', 'Indore', 'Ujjain', 'Gwalior', 'Jabalpur', 'Khajuraho', 'Orchha',
   'Raipur', 'Bilaspur', 'Jagdalpur', 'Bastar',
   // South India

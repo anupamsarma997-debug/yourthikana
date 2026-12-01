@@ -1,6 +1,10 @@
 {
   "rewrites": [
     {
+      "source": "/india",
+      "destination": "/seo-pages/india.html"
+    },
+    {
       "source": "/guwahati",
       "destination": "/seo-pages/guwahati.html"
     },
@@ -315,6 +319,10 @@
     {
       "source": "/assam-guide",
       "destination": "/seo-pages/assam-guide.html"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
     }
   ],
   "headers": [

@@ -86,7 +86,7 @@ test('only the listing owner can create a Search Boost application', async () =>
     status: 'awaiting_payment',
     paymentStatus: 'pending',
     paymentUtr: '',
-    proofSubmissionMethod: 'whatsapp_share',
+    proofSubmissionMethod: 'private_drive',
     proofStatus: 'awaiting_payment',
     submittedAt: Timestamp.now(),
   };
@@ -107,7 +107,7 @@ test('an owner can submit a valid Search Boost UTR for review', async () => {
     status: 'awaiting_payment',
     paymentStatus: 'pending',
     paymentUtr: '',
-    proofSubmissionMethod: 'whatsapp_share',
+    proofSubmissionMethod: 'private_drive',
     proofStatus: 'awaiting_payment',
     submittedAt: Timestamp.now(),
   });
@@ -116,7 +116,7 @@ test('an owner can submit a valid Search Boost UTR for review', async () => {
     paymentStatus: 'pending',
     paymentUtr: 'TXN12345678',
     paymentSubmittedAt: Timestamp.now(),
-    proofSubmissionMethod: 'whatsapp_share',
+    proofSubmissionMethod: 'private_drive',
     proofStatus: 'awaiting_manual_review',
   }));
 });
@@ -131,7 +131,7 @@ test('an invalid Search Boost UTR is rejected', async () => {
     status: 'awaiting_payment',
     paymentStatus: 'pending',
     paymentUtr: '',
-    proofSubmissionMethod: 'whatsapp_share',
+    proofSubmissionMethod: 'private_drive',
     proofStatus: 'awaiting_payment',
     submittedAt: Timestamp.now(),
   });
@@ -140,7 +140,7 @@ test('an invalid Search Boost UTR is rejected', async () => {
     paymentStatus: 'pending',
     paymentUtr: '123',
     paymentSubmittedAt: Timestamp.now(),
-    proofSubmissionMethod: 'whatsapp_share',
+    proofSubmissionMethod: 'private_drive',
     proofStatus: 'awaiting_manual_review',
   }));
 });
@@ -152,12 +152,12 @@ test('Blue Tick application stays out of admin review until owner submits UTR', 
   await assertSucceeds(setDoc(applicationRef, {
     ownerUid: 'owner-1', propertyId: 'active-property', propertyTitle: 'Original listing',
     status: 'awaiting_payment', paymentStatus: 'not_submitted',
-    documentCount: 1, documentPaths: [], proofSubmissionMethod: 'whatsapp_share',
+    documentCount: 1, documentPaths: [], proofSubmissionMethod: 'private_drive',
     proofStatus: 'awaiting_payment', submittedAt: Timestamp.now(),
   }));
   await assertSucceeds(updateDoc(applicationRef, {
     status: 'pending', paymentStatus: 'pending', paymentUtr: 'VERIFY123456',
-    paymentSubmittedAt: Timestamp.now(), proofSubmissionMethod: 'whatsapp_share',
+    paymentSubmittedAt: Timestamp.now(), proofSubmissionMethod: 'private_drive',
     proofStatus: 'awaiting_manual_review',
   }));
   await assertFails(updateDoc(applicationRef, { paymentStatus: 'verified' }));

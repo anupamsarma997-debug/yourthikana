@@ -3,11 +3,8 @@ import { store } from '../services/store';
 import { UserRole } from '../types';
 import { X, ShieldCheck, Mail, Lock, CheckCircle2, AlertCircle, RefreshCw, Send, UserCheck, KeyRound } from 'lucide-react';
 import { 
-  browserLocalPersistence,
-  setPersistence,
   signInWithPopup,
   signInWithRedirect,
-  getRedirectResult,
   createUserWithEmailAndPassword, 
   signInWithEmailAndPassword, 
   sendEmailVerification, 
@@ -74,29 +71,6 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   // Helper notice if editing specific property
   const targetPropertyOwner = requiredOwnerId ? store.getUsers().find(u => u.id === requiredOwnerId) : null;
 
-  // Check for redirect result on mount if redirect auth was used
-  React.useEffect(() => {
-    if (auth) {
-      getRedirectResult(auth).then(async (res) => {
-        if (res && res.user && res.user.email) {
-          const gUser = res.user;
-          const loggedInUser = await store.loginOrRegisterWithGoogle({
-            email: gUser.email,
-            displayName: gUser.displayName || undefined,
-            photoURL: gUser.photoURL || undefined,
-            uid: gUser.uid,
-            desiredRole: role,
-          });
-          if (onSuccessRole) onSuccessRole(loggedInUser.role);
-          alert(`🎉 Signed in successfully with Google!\n\nName: ${loggedInUser.name}\nEmail: ${loggedInUser.email}`);
-          onClose();
-        }
-      }).catch((err) => {
-        console.warn('Redirect result check error:', err);
-      });
-    }
-  }, []);
-
   // 1-Click Google Sign-In
   const handleGoogleSignIn = async () => {
     setErrorMessage('');
@@ -111,7 +85,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     try {
       // On Android, use a full-page redirect so Google authentication runs in
       // the same browser context and can show the account chooser reliably.
-      await setPersistence(auth, browserLocalPersistence);
+      // Auth persistence is configured centrally in firebase.ts; do not downgrade it here.
       const isAndroid = typeof navigator !== 'undefined' && /Android/i.test(navigator.userAgent);
 
       if (isAndroid) {

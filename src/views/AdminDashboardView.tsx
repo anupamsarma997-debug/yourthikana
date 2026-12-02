@@ -192,7 +192,7 @@ export const AdminDashboardView: React.FC = () => {
   const handlePropertyStatus = async (propertyId: string, status: Property['status']) => {
     const property = properties.find(item => item.id === propertyId);
     if (status === 'active' && property?.status === 'pending' && !reviewedPropertyIds.includes(propertyId)) {
-      alert('Please check the matching property proof documents in the YourThikana admin WhatsApp chat, then tick the review confirmation before approving.');
+      alert('Please open and review the private Google Drive documents in this property row, then tick the document-review confirmation before approving. If no document is visible, ask the owner to upload it again.');
       return;
     }
     const result = await store.setPropertyStatus(propertyId, status);

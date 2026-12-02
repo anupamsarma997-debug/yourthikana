@@ -69,12 +69,40 @@ async function configureServer() {
     return { uid: user.localId, email: (user.email || '').trim().toLowerCase(), emailVerified: !!user.emailVerified,
       google: !!user.providerUserInfo?.some(provider => provider.providerId === 'google.com') };
   };
+  // Personal Gmail Drive storage must use the user's OAuth grant. Google Service
+  // Accounts have no personal My Drive storage quota, so they cannot own uploads.
   const requireDriveConfig = () => {
-    const serviceAccount = process.env.GOOGLE_DRIVE_SERVICE_ACCOUNT_JSON;
     const folderId = process.env.GOOGLE_DRIVE_FOLDER_ID;
     const firebaseAccount = process.env.FIREBASE_SERVICE_ACCOUNT;
-    if (!serviceAccount || !folderId || !firebaseAccount) throw new Error('Private document storage is not configured.');
-    return { serviceAccount, folderId, firebaseAccount };
+    const clientId = process.env.GOOGLE_DRIVE_CLIENT_ID;
+    const clientSecret = process.env.GOOGLE_DRIVE_CLIENT_SECRET;
+    const refreshToken = process.env.GOOGLE_DRIVE_REFRESH_TOKEN;
+    if (!folderId || !firebaseAccount || !clientId || !clientSecret || !refreshToken)
+      throw new Error('Private document storage is not configured. Add the Google Drive OAuth client and refresh token in Vercel.');
+    return { folderId, firebaseAccount };
+  };
+  const googleDriveAccessToken = async () => {
+    const clientId = process.env.GOOGLE_DRIVE_CLIENT_ID;
+    const clientSecret = process.env.GOOGLE_DRIVE_CLIENT_SECRET;
+    const refreshToken = process.env.GOOGLE_DRIVE_REFRESH_TOKEN;
+    if (!clientId || !clientSecret || !refreshToken)
+      throw new Error('Google Drive OAuth is not configured. The administrator must connect the personal Google account.');
+    const response = await fetch('https://oauth2.googleapis.com/token', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({
+        client_id: clientId,
+        client_secret: clientSecret,
+        refresh_token: refreshToken,
+        grant_type: 'refresh_token',
+      }),
+    });
+    const payload = await response.json().catch(() => ({})) as { access_token?: string; error?: string };
+    if (!response.ok || !payload.access_token) {
+      if (payload.error === 'invalid_grant') throw new Error('Google Drive authorization expired or was revoked. The administrator must reconnect the Google account.');
+      throw new Error('Google Drive OAuth authorization failed. Check the OAuth client and refresh token in Vercel.');
+    }
+    return { token: payload.access_token };
   };
   const firestoreDocument = async (token: string, projectId: string, collectionName: string, documentId: string) => {
     const url = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(projectId)}/databases/(default)/documents/${collectionName}/${encodeURIComponent(documentId)}`;
@@ -89,7 +117,7 @@ async function configureServer() {
     try {
       const user = await verifyFirebaseUser(readBearer(req));
       if (!Buffer.isBuffer(req.body) || !req.body.length) return res.status(400).json({ error: 'Select a document first.' });
-      const { serviceAccount, folderId, firebaseAccount } = requireDriveConfig();
+      const { folderId, firebaseAccount } = requireDriveConfig();
       const collectionName = String(req.headers['x-application-collection'] || '');
       const applicationId = String(req.headers['x-application-id'] || '');
       const category = String(req.headers['x-document-category'] || '');
@@ -107,7 +135,7 @@ async function configureServer() {
       const application = await firestoreDocument(firebaseToken.token, firebaseProject, collectionName, applicationId);
       if (!application || getStringField(application, 'ownerUid') !== user.uid) return res.status(403).json({ error: 'You do not own this application.' });
       if (collectionName === 'properties' && !['pending', 'rejected'].includes(getStringField(application, 'status'))) return res.status(403).json({ error: 'Property documents can only be uploaded for a listing awaiting Admin review.' });
-      const drive = await googleAccessToken(serviceAccount, 'https://www.googleapis.com/auth/drive');
+      const drive = await googleDriveAccessToken();
       const boundary = 'thikana_' + Math.random().toString(16).slice(2);
       const metadata = JSON.stringify({ name: `${category}-${Date.now()}-${fileName}`, mimeType,
         parents: [folderId], appProperties: { applicationId, ownerUid: user.uid, collectionName, category } });
@@ -137,11 +165,11 @@ async function configureServer() {
         }));
         let ownerMessage = 'Google Drive is temporarily unavailable. Please try again in a few minutes.';
         if (upload.status === 401 || /authError|invalidCredentials/i.test(reason)) {
-          ownerMessage = 'Google Drive service authorization failed. The administrator must check the Drive service-account connection.';
+          ownerMessage = 'Google Drive authorization failed. The administrator must reconnect the personal Google account.';
         } else if (upload.status === 403 || /insufficientFilePermissions|storageQuotaExceeded|domainPolicy/i.test(reason)) {
           ownerMessage = /storageQuotaExceeded/i.test(reason)
-            ? 'Google Drive storage quota is full. The administrator must check the Drive storage account.'
-            : 'Google Drive denied access to the private folder. The administrator must check that the service account has Editor access to the folder.';
+            ? 'Google Drive storage quota is full. The administrator must check available storage in the connected Google account.'
+            : 'Google Drive denied access to the private folder. The administrator must check that the connected Google account can access the folder.';
         } else if (upload.status === 404 || /notFound/i.test(reason)) {
           ownerMessage = 'The configured private Google Drive folder was not found. The administrator must check the folder ID and sharing access.';
         } else if (upload.status === 429 || upload.status >= 500) {
@@ -163,8 +191,8 @@ async function configureServer() {
       const user = await verifyFirebaseUser(readBearer(req));
       if (user.email !== 'anupamsarma997@gmail.com' || !user.emailVerified || !user.google)
         return res.status(403).json({ error: 'Administrator access only.' });
-      const { serviceAccount, folderId } = requireDriveConfig();
-      const drive = await googleAccessToken(serviceAccount, 'https://www.googleapis.com/auth/drive');
+      const { folderId } = requireDriveConfig();
+      const drive = await googleDriveAccessToken();
       const applicationId = String(req.query.applicationId || '');
       const collectionName = String(req.query.collection || '');
       if (!/^[A-Za-z0-9_-]{8,160}$/.test(applicationId) ||
@@ -186,8 +214,8 @@ async function configureServer() {
       if (user.email !== 'anupamsarma997@gmail.com' || !user.emailVerified || !user.google)
         return res.status(403).json({ error: 'Administrator access only.' });
       if (!/^[A-Za-z0-9_-]{10,200}$/.test(req.params.fileId)) return res.status(400).json({ error: 'Invalid file reference.' });
-      const { serviceAccount, folderId } = requireDriveConfig();
-      const drive = await googleAccessToken(serviceAccount, 'https://www.googleapis.com/auth/drive.readonly');
+      const { folderId } = requireDriveConfig();
+      const drive = await googleDriveAccessToken();
       const metaResponse = await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(req.params.fileId)}?fields=id,name,mimeType,parents`, { headers: { Authorization: `Bearer ${drive.token}` } });
       if (!metaResponse.ok) return res.status(404).json({ error: 'File not found.' });
       const meta = await metaResponse.json() as { name?: string; mimeType?: string; parents?: string[] };

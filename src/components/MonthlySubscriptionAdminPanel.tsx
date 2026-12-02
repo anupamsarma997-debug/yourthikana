@@ -54,7 +54,7 @@ export const MonthlySubscriptionAdminPanel: React.FC = () => {
   const verifyPayment = async (application: Application, approve: boolean) => {
     if (!db || !auth?.currentUser || !application.paymentUtr) return;
     if (approve && !paymentChecked[application.id]) {
-      setMessage('Private Drive screenshot check karke actual ₹1,000 bank/UPI credit independently confirm karein.');
+      setMessage('Private Drive screenshot check karke actual ₹299 bank/UPI credit independently confirm karein.');
       return;
     }
     setBusyId(application.id); setMessage('');
@@ -91,14 +91,14 @@ export const MonthlySubscriptionAdminPanel: React.FC = () => {
       });
       batch.update(propertyRef, {
         status: 'active',
-        subscriptionStatus: 'active', subscriptionPlan: 'standard_1000', subscriptionPrice: 1000,
+        subscriptionStatus: 'active', subscriptionPlan: 'standard_299', subscriptionPrice: 299,
         subscriptionExpiresAt: nextExpiry, subscriptionExpiresAtTimestamp: Timestamp.fromDate(new Date(nextExpiry)), subscriptionExpiryDate: nextExpiry,
       });
       batch.set(doc(db, 'transactions', `subscription-${application.id}`), {
         id: `subscription-${application.id}`, ownerId: application.ownerUid,
         ownerName: property.ownerName || 'Property owner', propertyId: application.propertyId,
-        propertyName: application.propertyTitle, type: 'standard_1000',
-        planName: 'Monthly Platform Subscription', amount: 1000,
+        propertyName: application.propertyTitle, type: 'standard_299',
+        planName: 'Monthly Platform Subscription', amount: 299,
         date: now.toLocaleDateString('en-IN'), validUntil: nextExpiry, createdAt: now.toISOString(),
       });
       await batch.commit();

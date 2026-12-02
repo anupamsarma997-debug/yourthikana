@@ -192,7 +192,7 @@ async function configureServer() {
       if (user.email !== 'anupamsarma997@gmail.com' || !user.emailVerified || !user.google)
         return res.status(403).json({ error: 'Administrator access only.' });
       const { folderId } = requireDriveConfig();
-      const drive = await googleAccessToken(serviceAccount, 'https://www.googleapis.com/auth/drive');
+      const drive = await googleDriveAccessToken();
       const applicationId = String(req.query.applicationId || '');
       const collectionName = String(req.query.collection || '');
       if (!/^[A-Za-z0-9_-]{8,160}$/.test(applicationId) ||
@@ -214,7 +214,7 @@ async function configureServer() {
       if (user.email !== 'anupamsarma997@gmail.com' || !user.emailVerified || !user.google)
         return res.status(403).json({ error: 'Administrator access only.' });
       if (!/^[A-Za-z0-9_-]{10,200}$/.test(req.params.fileId)) return res.status(400).json({ error: 'Invalid file reference.' });
-      const { serviceAccount, folderId } = requireDriveConfig();
+      const { folderId } = requireDriveConfig();
       const drive = await googleDriveAccessToken();
       const metaResponse = await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(req.params.fileId)}?fields=id,name,mimeType,parents`, { headers: { Authorization: `Bearer ${drive.token}` } });
       if (!metaResponse.ok) return res.status(404).json({ error: 'File not found.' });

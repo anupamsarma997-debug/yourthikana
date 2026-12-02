@@ -135,7 +135,7 @@ export const Footer: React.FC<FooterProps> = ({ onRoleChange, onOpenAddProperty 
           <p>© {new Date().getFullYear()} THIKANA Marketplace. Built with ❤️ for zero commission travel.</p>
           <div className="flex items-center gap-4">
             <span className="hover:text-slate-300 cursor-pointer">Terms of Service</span>
-            <span className="hover:text-slate-300 cursor-pointer">Privacy Policy</span>
+            <a href="/privacy-policy.html" className="hover:text-slate-300 underline-offset-4 hover:underline">Privacy Policy</a>
             <span className="hover:text-slate-300 cursor-pointer">WhatsApp Policy</span>
           </div>
         </div>

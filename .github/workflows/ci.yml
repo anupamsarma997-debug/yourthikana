@@ -32,3 +32,22 @@ jobs:
         run: bun run build
       - name: API request smoke tests
         run: bun test tests/api-smoke.test.mjs
+
+  firebase-rules-emulators:
+    name: Firestore and Storage emulator rules tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install isolated emulator test dependencies
+        run: npm install --no-save --no-package-lock firebase@12.16.0 @firebase/rules-unit-testing firebase-tools
+      - name: Run Firestore and Storage rules tests in emulators
+        run: >-
+          npx firebase-tools emulators:exec
+          --project demo-yourthikana
+          --only firestore,storage
+          --non-interactive
+          "node --test --test-concurrency=1 tests/firestore.rules.test.mjs tests/storage.rules.test.mjs tests/subscription.rules.test.mjs"

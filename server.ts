@@ -119,9 +119,35 @@ async function configureServer() {
         method: 'POST', headers: { Authorization: `Bearer ${drive.token}`, 'Content-Type': `multipart/related; boundary=${boundary}` }, body,
       });
       if (!upload.ok) {
-        const detail = await upload.text();
-        console.error('Private Drive upload failed:', upload.status, detail.slice(0, 500));
-        return res.status(502).json({ error: 'Google Drive upload failed. Please try again.' });
+        const rawDetail = await upload.text();
+        let driveError: any = {};
+        try { driveError = JSON.parse(rawDetail)?.error || {}; } catch { /* keep response generic */ }
+        const reasons = Array.isArray(driveError.errors) ? driveError.errors.map((item: any) => String(item?.reason || '')).filter(Boolean) : [];
+        const reason = reasons[0] || String(driveError.status || '');
+        const message = String(driveError.message || '');
+        const requestId = String(req.headers['x-vercel-id'] || 'not-provided').slice(0, 120);
+        console.error('Private Drive upload failed:', JSON.stringify({
+          httpStatus: upload.status,
+          reason,
+          message: message.slice(0, 300),
+          requestId,
+          collectionName,
+          category,
+          fileBytes: req.body.length,
+        }));
+        let ownerMessage = 'Google Drive is temporarily unavailable. Please try again in a few minutes.';
+        if (upload.status === 401 || /authError|invalidCredentials/i.test(reason)) {
+          ownerMessage = 'Google Drive service authorization failed. The administrator must check the Drive service-account connection.';
+        } else if (upload.status === 403 || /insufficientFilePermissions|storageQuotaExceeded|domainPolicy/i.test(reason)) {
+          ownerMessage = /storageQuotaExceeded/i.test(reason)
+            ? 'Google Drive storage quota is full. The administrator must check the Drive storage account.'
+            : 'Google Drive denied access to the private folder. The administrator must check that the service account has Editor access to the folder.';
+        } else if (upload.status === 404 || /notFound/i.test(reason)) {
+          ownerMessage = 'The configured private Google Drive folder was not found. The administrator must check the folder ID and sharing access.';
+        } else if (upload.status === 429 || upload.status >= 500) {
+          ownerMessage = 'Google Drive is temporarily busy. Please wait a few minutes and retry.';
+        }
+        return res.status(502).json({ error: ownerMessage, supportCode: requestId });
       }
       const file = await upload.json() as { id?: string; name?: string; mimeType?: string; size?: string };
       if (!file.id) return res.status(502).json({ error: 'Drive did not return a file reference.' });

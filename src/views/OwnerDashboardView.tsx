@@ -1136,7 +1136,7 @@ export const OwnerDashboardView: React.FC<OwnerDashboardViewProps> = ({
                             onClick={() => document.getElementById('monthly-subscription')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
                             className="bg-slate-900 text-white text-[10px] px-2.5 py-1 rounded-lg hover:bg-slate-800 cursor-pointer"
                           >
-                            Pay ₹1000/month
+                            Pay ₹299/month
                           </button>
                         )}
                       </div>

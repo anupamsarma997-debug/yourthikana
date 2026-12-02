@@ -48,14 +48,14 @@ function applicationData(overrides = {}) {
   };
 }
 
-test('only the property owner can create a ₹1,000 monthly subscription application', async () => {
+test('only the property owner can create a ₹299 monthly subscription application', async () => {
   const ownerDb = env.authenticatedContext('owner-1').firestore();
   const otherDb = env.authenticatedContext('owner-2').firestore();
   await assertSucceeds(setDoc(doc(ownerDb, 'subscriptionApplications', 'sub-1'), applicationData()));
   await assertFails(setDoc(doc(otherDb, 'subscriptionApplications', 'sub-2'), applicationData({ ownerUid: 'owner-2' })));
 });
 
-test('monthly subscription application rejects any amount other than ₹1,000', async () => {
+test('monthly subscription application rejects any amount other than ₹299', async () => {
   const ownerDb = env.authenticatedContext('owner-1').firestore();
   await assertFails(setDoc(doc(ownerDb, 'subscriptionApplications', 'sub-bad'), applicationData({ amount: 1500 })));
 });

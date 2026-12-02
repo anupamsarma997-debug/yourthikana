@@ -469,6 +469,38 @@
       "destination": "/seo-pages/puducherry.html"
     },
     {
+      "source": "/mumbai",
+      "destination": "/seo-pages/mumbai.html"
+    },
+    {
+      "source": "/jaipur",
+      "destination": "/seo-pages/jaipur.html"
+    },
+    {
+      "source": "/manali",
+      "destination": "/seo-pages/manali.html"
+    },
+    {
+      "source": "/bengaluru",
+      "destination": "/seo-pages/bengaluru.html"
+    },
+    {
+      "source": "/kochi",
+      "destination": "/seo-pages/kochi.html"
+    },
+    {
+      "source": "/kolkata",
+      "destination": "/seo-pages/kolkata.html"
+    },
+    {
+      "source": "/varanasi",
+      "destination": "/seo-pages/varanasi.html"
+    },
+    {
+      "source": "/srinagar",
+      "destination": "/seo-pages/srinagar.html"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }

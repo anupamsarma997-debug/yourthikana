@@ -329,6 +329,34 @@
       "destination": "/seo-pages/assam-guide.html"
     },
     {
+      "source": "/uttarakhand",
+      "destination": "/seo-pages/uttarakhand.html"
+    },
+    {
+      "source": "/dehradun",
+      "destination": "/seo-pages/dehradun.html"
+    },
+    {
+      "source": "/rishikesh",
+      "destination": "/seo-pages/rishikesh.html"
+    },
+    {
+      "source": "/haridwar",
+      "destination": "/seo-pages/haridwar.html"
+    },
+    {
+      "source": "/nainital",
+      "destination": "/seo-pages/nainital.html"
+    },
+    {
+      "source": "/mussoorie",
+      "destination": "/seo-pages/mussoorie.html"
+    },
+    {
+      "source": "/jim-corbett",
+      "destination": "/seo-pages/jim-corbett.html"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }

@@ -1335,9 +1335,9 @@ export const OwnerDashboardView: React.FC<OwnerDashboardViewProps> = ({
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <article className="rounded-2xl border border-emerald-300 bg-white p-5 shadow-sm dark:border-emerald-800 dark:bg-slate-800 space-y-3">
               <span className="text-xs font-black uppercase text-emerald-700 dark:text-emerald-300">1 · Monthly Platform Subscription</span>
-              <h4 className="text-2xl font-black text-slate-900 dark:text-white">₹1,000 <span className="text-sm font-semibold">/ property / month</span></h4>
+              <h4 className="text-2xl font-black text-slate-900 dark:text-white" >₹299 <span className="text-sm font-semibold">/ property / month</span></h4>
               <p className="text-sm font-extrabold text-emerald-700 dark:text-emerald-300">First 12 months FREE after admin approval.</p>
-              <p className="text-sm text-slate-600 dark:text-slate-300">Har property ko admin approval aur listing live hone ki date se 12 calendar months free. Trial khatam hone ke baad ₹1,000/month per property.</p>
+              <p className="text-sm text-slate-600 dark:text-slate-300">Har property ko admin approval aur listing live hone ki date se 12 calendar months free. Trial khatam hone ke baad ₹299/month per property.</p>
               <p className="text-xs text-slate-500">Room count ya owner account ke hisaab se extra charge nahi; har property ka apna alag subscription period hoga.</p>
             </article>
             <article className="rounded-2xl border border-blue-200 bg-white p-5 shadow-sm dark:border-blue-900 dark:bg-slate-800 space-y-3">

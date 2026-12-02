@@ -748,11 +748,17 @@ export const OwnerDashboardView: React.FC<OwnerDashboardViewProps> = ({
           setFormError(`⚠️ ${res.message || 'Failed to update property.'}`);
           return;
         }
-        if (propertyDocumentFiles.length > 0) {
-          for (const file of propertyDocumentFiles) await uploadPrivateDocument(file, 'properties', editingPropertyId, 'property_document');
-          setPropertyDocumentFiles([]);
+        const hadDocuments = propertyDocumentFiles.length > 0;
+        try {
+          for (const file of [...propertyDocumentFiles]) {
+            await uploadPrivateDocument(file, 'properties', editingPropertyId, 'property_document');
+            setPropertyDocumentFiles(current => current.filter(item => item !== file));
+          }
+        } catch (uploadError: any) {
+          setFormError(`Property details are saved, but a verification document did not upload. Your listing is not lost. Please tap Save again to retry the remaining document(s). Upload error: ${uploadError?.message || 'Unknown upload error'}`);
+          return;
         }
-        alert(propertyDocumentFiles.length > 0 ? 'Property updated and verification documents uploaded privately. Admin can review them.' : 'Property updated successfully!');
+        alert(hadDocuments ? 'Property updated and verification documents uploaded privately. Admin can review them.' : 'Property updated successfully!');
       } else {
         // Create New
         const newProp = await store.addProperty({
@@ -794,9 +800,14 @@ export const OwnerDashboardView: React.FC<OwnerDashboardViewProps> = ({
             roomSize: roomSize || '',
             bedType: bedType || '',
           });
-          if (propertyDocumentFiles.length > 0) {
-            for (const file of propertyDocumentFiles) await uploadPrivateDocument(file, 'properties', newProp.id, 'property_document');
-            setPropertyDocumentFiles([]);
+          try {
+            for (const file of [...propertyDocumentFiles]) {
+              await uploadPrivateDocument(file, 'properties', newProp.id, 'property_document');
+              setPropertyDocumentFiles(current => current.filter(item => item !== file));
+            }
+          } catch (uploadError: any) {
+            setFormError(`Your property is saved and awaiting Admin approval, but a verification document did not upload. The property is not lost. Please tap Save again to retry the remaining document(s). Upload error: ${uploadError?.message || 'Unknown upload error'}`);
+            return;
           }
           setFilterMode('my');
           setIsFormOpen(false);

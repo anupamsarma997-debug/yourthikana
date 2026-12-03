@@ -134,9 +134,9 @@ export const Footer: React.FC<FooterProps> = ({ onRoleChange, onOpenAddProperty 
         <div className="pt-6 flex flex-col sm:flex-row items-center justify-between text-[11px] text-slate-500 gap-2">
           <p>© {new Date().getFullYear()} THIKANA Marketplace. Built with ❤️ for zero commission travel.</p>
           <div className="flex items-center gap-4">
-            <span className="hover:text-slate-300 cursor-pointer">Terms of Service</span>
+            <a href="/terms-of-service.html" className="hover:text-slate-300 underline-offset-4 hover:underline">Terms of Service</a>
             <a href="/privacy-policy.html" className="hover:text-slate-300 underline-offset-4 hover:underline">Privacy Policy</a>
-            <span className="hover:text-slate-300 cursor-pointer">WhatsApp Policy</span>
+            <a href="https://wa.me/919101280465" target="_blank" rel="noreferrer" className="hover:text-slate-300 underline-offset-4 hover:underline">Contact Us</a>
           </div>
         </div>
 

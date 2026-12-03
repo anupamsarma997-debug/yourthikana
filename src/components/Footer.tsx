@@ -137,7 +137,8 @@ export const Footer: React.FC<FooterProps> = ({ onRoleChange, onOpenAddProperty 
             <a href="/about.html" className="hover:text-slate-300 underline-offset-4 hover:underline">About</a>
             <a href="/terms-of-service.html" className="hover:text-slate-300 underline-offset-4 hover:underline">Terms of Service</a>
             <a href="/privacy-policy.html" className="hover:text-slate-300 underline-offset-4 hover:underline">Privacy Policy</a>
-            <a href="https://wa.me/919101280465" target="_blank" rel="noreferrer" className="hover:text-slate-300 underline-offset-4 hover:underline">Contact Us</a>
+            <a href="mailto:yourthikana.in@gmail.com" className="hover:text-slate-300 underline-offset-4 hover:underline">Email Support</a>
+            <a href="https://wa.me/919101280465" target="_blank" rel="noreferrer" className="hover:text-slate-300 underline-offset-4 hover:underline">WhatsApp Support</a>
           </div>
         </div>
 

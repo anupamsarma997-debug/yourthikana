@@ -25,7 +25,7 @@ export const BannerSlider: React.FC<BannerSliderProps> = ({ position, onOwnerCli
             <Megaphone className="w-6 h-6" />
           </div>
           <div>
-            <span className="bg-emerald-500 text-slate-950 font-black text-[10px] uppercase px-2 py-0.5 rounded-full tracking-wider">Advertise on YourThikana</span>
+            <span className="bg-emerald-500 text-slate-950 font-black text-[10px] uppercase px-2 py-0.5 rounded-full tracking-wider">Advertise on MyThikana</span>
             <h4 className="font-extrabold text-base sm:text-lg text-white mt-1">Promote your travel-related business</h4>
             <p className="text-xs text-slate-300">Ask about available banner placements, campaign duration and pricing. Ads are published only after terms and payment are confirmed.</p>
           </div>
@@ -49,7 +49,7 @@ export const BannerSlider: React.FC<BannerSliderProps> = ({ position, onOwnerCli
           <div className="absolute inset-0 z-0">
             <img
               src={b.imageUrl}
-              alt={b.title ? `Promotional image: ${b.title}` : 'YourThikana partner banner'}
+              alt={b.title ? `Promotional image: ${b.title}` : 'MyThikana partner banner'}
               width={1200}
               height={600}
               decoding="async"
@@ -67,7 +67,7 @@ export const BannerSlider: React.FC<BannerSliderProps> = ({ position, onOwnerCli
                   Sponsored Ad
                 </span>
                 <span className="text-[10px] text-slate-400 font-medium uppercase tracking-wider">
-                  THIKANA Partner
+                  MyThikana Partner
                 </span>
               </div>
               <h3 className="text-lg sm:text-xl font-black text-white leading-tight">

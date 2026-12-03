@@ -234,7 +234,7 @@ export const CustomerHomeView: React.FC<CustomerHomeViewProps> = ({
           </span>
 
           <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight leading-tight">
-            Find Your <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 via-teal-300 to-amber-300">India-wide THIKANA</span>
+            Find Your <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 via-teal-300 to-amber-300">India-wide MyThikana</span>
           </h1>
 
           <p className="text-xs sm:text-sm text-slate-300 max-w-xl mx-auto">
@@ -550,7 +550,7 @@ export const CustomerHomeView: React.FC<CustomerHomeViewProps> = ({
       ) : (
         <div className="bg-white dark:bg-slate-800 rounded-3xl p-12 text-center border border-slate-200 dark:border-slate-700 space-y-4 shadow-sm">
           <div className="w-16 h-16 rounded-2xl bg-emerald-100 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto font-black text-2xl">
-            THIKANA
+            MyThikana
           </div>
           <h3 className="text-xl font-black text-slate-900 dark:text-white">
             No Properties Found Matching Your Criteria
@@ -574,7 +574,7 @@ export const CustomerHomeView: React.FC<CustomerHomeViewProps> = ({
       {/* Crawlable internal links to the independently rendered destination guides. */}
       <section aria-labelledby="popular-destinations-heading" className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-5 space-y-3">
         <h2 id="popular-destinations-heading" className="text-lg font-extrabold text-slate-900 dark:text-white">Explore destinations across India</h2>
-        <p className="text-sm text-slate-600 dark:text-slate-300">Choose a city from any region of India to open YourThikana search and explore available property listings. Contact hosts directly.</p>
+        <p className="text-sm text-slate-600 dark:text-slate-300">Choose a city from any region of India to open MyThikana search and explore available property listings. Contact hosts directly.</p>
         <div className="space-y-4">
           <div>
             <h3 className="mb-2 text-sm font-bold text-slate-700 dark:text-slate-200">North & Northeast India</h3>

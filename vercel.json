@@ -391,6 +391,11 @@
   ],
   "redirects": [
     {
+      "source": "/app/:city",
+      "destination": "/:city",
+      "permanent": true
+    },
+    {
       "source": "/assam",
       "destination": "/",
       "permanent": true

@@ -25,7 +25,7 @@ export const Footer: React.FC<FooterProps> = ({ onRoleChange, onOpenAddProperty 
                 Hotel & Homestay Owners
               </span>
               <h4 className="text-lg font-black text-white mt-1">
-                List Your Property on THIKANA — First 1 Year Free
+                List Your Property on MyThikana — First 1 Year Free
               </h4>
               <p className="text-xs text-slate-300">
                 After the free 12-month trial, platform subscription is ₹1,000/property/month. Guests contact you directly on WhatsApp with zero booking commission.
@@ -53,7 +53,7 @@ export const Footer: React.FC<FooterProps> = ({ onRoleChange, onOpenAddProperty 
               <div className="w-8 h-8 rounded-lg bg-emerald-500 text-slate-950 font-extrabold text-lg flex items-center justify-center">
                 T
               </div>
-              <span className="text-lg font-black text-white tracking-tight">THIKANA</span>
+              <span className="text-lg font-black text-white tracking-tight">MyThikana</span>
             </div>
             <p className="text-slate-400 leading-relaxed">
               A zero-commission discovery platform for hotels, homestays, hostels, PGs and rental rooms across India. Guests contact property hosts directly.
@@ -132,7 +132,7 @@ export const Footer: React.FC<FooterProps> = ({ onRoleChange, onOpenAddProperty 
         </div>
 
         <div className="pt-6 flex flex-col sm:flex-row items-center justify-between text-[11px] text-slate-500 gap-2">
-          <p>© {new Date().getFullYear()} THIKANA Marketplace. Built with ❤️ for zero commission travel.</p>
+          <p>© {new Date().getFullYear()} MyThikana. Built with ❤️ for zero commission travel.</p>
           <div className="flex items-center gap-4">
             <a href="/about.html" className="hover:text-slate-300 underline-offset-4 hover:underline">About</a>
             <a href="/terms-of-service.html" className="hover:text-slate-300 underline-offset-4 hover:underline">Terms of Service</a>

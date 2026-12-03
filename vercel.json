@@ -325,12 +325,12 @@
       "destination": "/seo-pages/northeast-india.html"
     },
     {
-      "source": "/(.*)",
-      "destination": "/index.html"
-    },
-    {
       "source": "/assam",
       "destination": "/seo-pages/assam.html"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
     }
   ],
   "headers": [

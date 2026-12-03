@@ -329,6 +329,118 @@
       "destination": "/seo-pages/assam-guide.html"
     },
     {
+      "source": "/andhra-pradesh",
+      "destination": "/seo-pages/andhra-pradesh.html"
+    },
+    {
+      "source": "/bihar",
+      "destination": "/seo-pages/bihar.html"
+    },
+    {
+      "source": "/chhattisgarh",
+      "destination": "/seo-pages/chhattisgarh.html"
+    },
+    {
+      "source": "/goa",
+      "destination": "/seo-pages/goa.html"
+    },
+    {
+      "source": "/gujarat",
+      "destination": "/seo-pages/gujarat.html"
+    },
+    {
+      "source": "/haryana",
+      "destination": "/seo-pages/haryana.html"
+    },
+    {
+      "source": "/himachal-pradesh",
+      "destination": "/seo-pages/himachal-pradesh.html"
+    },
+    {
+      "source": "/jharkhand",
+      "destination": "/seo-pages/jharkhand.html"
+    },
+    {
+      "source": "/karnataka",
+      "destination": "/seo-pages/karnataka.html"
+    },
+    {
+      "source": "/kerala",
+      "destination": "/seo-pages/kerala.html"
+    },
+    {
+      "source": "/madhya-pradesh",
+      "destination": "/seo-pages/madhya-pradesh.html"
+    },
+    {
+      "source": "/maharashtra",
+      "destination": "/seo-pages/maharashtra.html"
+    },
+    {
+      "source": "/odisha",
+      "destination": "/seo-pages/odisha.html"
+    },
+    {
+      "source": "/punjab",
+      "destination": "/seo-pages/punjab.html"
+    },
+    {
+      "source": "/rajasthan",
+      "destination": "/seo-pages/rajasthan.html"
+    },
+    {
+      "source": "/tamil-nadu",
+      "destination": "/seo-pages/tamil-nadu.html"
+    },
+    {
+      "source": "/telangana",
+      "destination": "/seo-pages/telangana.html"
+    },
+    {
+      "source": "/uttar-pradesh",
+      "destination": "/seo-pages/uttar-pradesh.html"
+    },
+    {
+      "source": "/uttarakhand",
+      "destination": "/seo-pages/uttarakhand.html"
+    },
+    {
+      "source": "/west-bengal",
+      "destination": "/seo-pages/west-bengal.html"
+    },
+    {
+      "source": "/andaman-nicobar-islands",
+      "destination": "/seo-pages/andaman-nicobar-islands.html"
+    },
+    {
+      "source": "/chandigarh",
+      "destination": "/seo-pages/chandigarh.html"
+    },
+    {
+      "source": "/dadra-nagar-haveli-daman-diu",
+      "destination": "/seo-pages/dadra-nagar-haveli-daman-diu.html"
+    },
+    {
+      "source": "/delhi",
+      "destination": "/seo-pages/delhi.html"
+    },
+    {
+      "source": "/jammu-kashmir",
+      "destination": "/seo-pages/jammu-kashmir.html"
+    },
+    {
+      "source": "/ladakh",
+      "destination": "/seo-pages/ladakh.html"
+    },
+    {
+      "source": "/lakshadweep",
+      "destination": "/seo-pages/lakshadweep.html"
+    },
+    {
+      "source": "/puducherry",
+      "destination": "/seo-pages/puducherry.html"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }

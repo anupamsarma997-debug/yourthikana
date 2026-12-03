@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import { AdSenseHomeSlot } from '../components/AdSenseHomeSlot';
 import { Property, RoomType } from '../types';
 import { INDIA_CITIES, INDIA_STATES } from '../data/indiaLocations';
 import { store } from '../services/store';
@@ -635,6 +636,9 @@ export const CustomerHomeView: React.FC<CustomerHomeViewProps> = ({
           </div>
         </div>
       </section>
+
+      {/* One optional AdSense unit at the bottom of the public customer home only. */}
+      {filteredProperties.length >= 4 && <AdSenseHomeSlot />}
 
     </div>
   );

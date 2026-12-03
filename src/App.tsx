@@ -81,16 +81,10 @@ export function App() {
           store.firestoreError = 'You are signed in with Google, but your MyThikana profile could not be loaded. Your Google session has not been signed out.';
           return;
         }
-        if (profile.role === 'admin') {
-          const token = await firebaseUser.getIdTokenResult();
-          const verifiedAdmin = firebaseUser.emailVerified &&
-            (firebaseUser.email || '').trim().toLowerCase() === 'anupamsarma997@gmail.com' &&
-            token.signInProvider === 'google.com' &&
-            token.claims.email_verified === true;
-          setCurrentRole(verifiedAdmin ? 'admin' : 'owner');
-        } else {
-          setCurrentRole(profile.role === 'owner' ? 'owner' : 'customer');
-        }
+        // Keep the public homepage as the landing screen after every normal
+        // site visit, even when an owner/admin Google session is remembered.
+        // Owners and admins can explicitly open their portal from the role switcher.
+        setCurrentRole('customer');
         setCurrentView('home');
       } catch (error: any) {
         if (active) {
@@ -380,7 +374,7 @@ export function App() {
     }`}>
       
       {/* Mobile Frame Container Wrapper (if Mobile Frame toggled) */}
-      <div className={isMobileFrame ? 'max-w-[430px] mx-auto min-h-[880px] bg-white dark:bg-slate-900 rounded-[48px] overflow-hidden shadow-2xl border-[12px] border-slate-800 relative flex flex-col my-4' : 'flex flex-col min-h-screen'}>
+      <div className={isMobileFrame ? 'w-full min-h-screen bg-white dark:bg-slate-900 overflow-x-hidden relative flex flex-col' : 'flex flex-col min-h-screen'}>
         
         {/* Navigation Bar */}
         <Navbar

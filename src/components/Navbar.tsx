@@ -143,14 +143,14 @@ export const Navbar: React.FC<NavbarProps> = ({
               <div>
                 <div className="flex items-center gap-1.5">
                   <span className="font-extrabold text-xl tracking-tight text-slate-900 dark:text-white">
-                    THIKANA
+                    MyThikana
                   </span>
                   <span className="hidden sm:inline-flex text-[10px] bg-emerald-100 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300 font-bold px-1.5 py-0.5 rounded-md border border-emerald-300 dark:border-emerald-700">
                     India-wide
                   </span>
                 </div>
                 <p className="hidden sm:block text-[10px] text-slate-500 dark:text-slate-400 font-medium">
-                  Seven Sisters & Sikkim Homestay Portal
+                  India-wide Stay Discovery Platform
                 </p>
               </div>
             </button>
@@ -218,7 +218,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             <button
               onClick={onOpenAI}
               className="hidden sm:flex items-center gap-1.5 bg-gradient-to-r from-teal-500 to-emerald-600 text-white text-xs font-medium px-3 py-1.5 rounded-xl hover:opacity-90 transition-all shadow-sm"
-              title="THIKANA AI Mitra Travel Assistant"
+              title="MyThikana AI Mitra Travel Assistant"
             >
               <Sparkles className="w-3.5 h-3.5" />
               <span>AI Guide</span>
@@ -228,7 +228,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             <button
               onClick={onOpenAddProperty}
               className="hidden md:flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-3 py-1.5 rounded-xl transition-all shadow-md hover:scale-105 cursor-pointer shrink-0"
-              title="List your Homestay or Hotel directly on THIKANA"
+              title="List your Homestay or Hotel directly on MyThikana"
             >
               <PlusCircle className="w-4 h-4" />
               <span>+ Add Property</span>

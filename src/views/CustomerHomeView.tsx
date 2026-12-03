@@ -4,6 +4,7 @@ import { INDIA_CITIES, INDIA_STATES } from '../data/indiaLocations';
 import { store } from '../services/store';
 import { PropertyCard } from '../components/PropertyCard';
 import { BannerSlider } from '../components/BannerSlider';
+import { AdSenseHomeSlot } from '../components/AdSenseHomeSlot';
 import { isBlueTickActive, isSearchBoostActive } from '../utils/propertyBadges';
 import { 
   Search, 
@@ -635,6 +636,9 @@ export const CustomerHomeView: React.FC<CustomerHomeViewProps> = ({
           </div>
         </div>
       </section>
+
+      {/* One optional AdSense unit, isolated at the very bottom of public customer search. */}
+      {filteredProperties.length >= 4 && <AdSenseHomeSlot />}
 
     </div>
   );

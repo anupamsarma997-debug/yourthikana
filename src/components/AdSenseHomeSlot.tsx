@@ -45,7 +45,7 @@ function loadAdsenseScript(client: string): Promise<void> {
 }
 
 export const AdSenseHomeSlot: React.FC = () => {
-  const adRef = useRef<HTMLElement | null>(null);
+  const adRef = useRef<HTMLModElement>(null);
   const client = (import.meta.env.VITE_ADSENSE_CLIENT || '').trim();
   const slot = (import.meta.env.VITE_ADSENSE_SLOT_HOME || '').trim();
 

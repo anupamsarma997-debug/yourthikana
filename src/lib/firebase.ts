@@ -41,6 +41,22 @@ let firebaseConfigError: string | null = null;
 if (isFirebaseConfigured) {
   try {
     app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
+    // Initialize App Check before any Firebase product (Firestore, Auth, Storage).
+    // Keep enforcement disabled until a separate staging project has been verified.
+    const appCheckSiteKey = (import.meta.env.VITE_FIREBASE_APPCHECK_SITE_KEY || '').trim();
+    if (appCheckSiteKey) {
+      try {
+        appCheck = initializeAppCheck(app, {
+          provider: new ReCaptchaEnterpriseProvider(appCheckSiteKey),
+          isTokenAutoRefreshEnabled: true,
+        });
+      } catch (appCheckError) {
+        // A bad/missing site key must not block authentication or browsing.
+        console.warn('Firebase App Check initialization failed; enforcement must remain disabled:', appCheckError);
+        appCheck = null;
+      }
+    }
+
     const databaseId = import.meta.env.VITE_FIREBASE_DATABASE_ID || config.firestoreDatabaseId;
     if (databaseId && databaseId !== '(default)') {
       try {
@@ -58,15 +74,6 @@ if (isFirebaseConfigured) {
     auth = getAuth(app);
     storage = getStorage(app);
 
-    // App Check is opt-in until a site key is configured and verified in Firebase.
-    // Do not enable Firebase enforcement before this client initialization is deployed.
-    const appCheckSiteKey = (import.meta.env.VITE_FIREBASE_APPCHECK_SITE_KEY || '').trim();
-    if (appCheckSiteKey) {
-      appCheck = initializeAppCheck(app, {
-        provider: new ReCaptchaEnterpriseProvider(appCheckSiteKey),
-        isTokenAutoRefreshEnabled: true,
-      });
-    }
   } catch (e: any) {
     firebaseConfigError = e?.message || String(e);
     console.error('Firebase initialization error:', e);

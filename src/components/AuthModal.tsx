@@ -164,6 +164,9 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       if (!auth) {
         throw new Error('Secure sign-up is temporarily unavailable. Please try again later.');
       }
+      // Keep email/password sessions on this device across browser restarts
+      // and Android backgrounding, matching the Google sign-in persistence.
+      await setPersistence(auth, browserLocalPersistence);
       const userCredential = await createUserWithEmailAndPassword(auth, email.trim(), password);
       const firebaseUid = userCredential.user.uid;
       try {
@@ -225,6 +228,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       if (!emailToTry.includes('@')) {
         throw new Error('No account email was found for this username. Please sign in with your registered email address.');
       }
+      // Explicitly persist email/password authentication locally.
+      await setPersistence(auth, browserLocalPersistence);
       const credential = await signInWithEmailAndPassword(auth, emailToTry, loginPassword);
       const firebaseProfile = await store.loadFirebaseUserProfile(credential.user.uid);
       const matchedUser = firebaseProfile || store.getUsers().find((u) =>

@@ -42,6 +42,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 }) => {
   const [user, setUser] = useState<User | undefined>(store.getCurrentUser());
   const [isAuthReady, setIsAuthReady] = useState(!auth);
+  const [firebaseSignedIn, setFirebaseSignedIn] = useState(Boolean(auth?.currentUser));
   const [isVerifiedPlatformOwner, setIsVerifiedPlatformOwner] = useState(false);
   const [isDark, setIsDark] = useState<boolean>(store.getTheme());
   const [isMobileFrame, setIsMobileFrame] = useState<boolean>(store.getMobileFrame());
@@ -50,6 +51,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   React.useEffect(() => {
     if (!auth) {
       setIsVerifiedPlatformOwner(false);
+      setFirebaseSignedIn(false);
       setIsAuthReady(true);
       return;
     }
@@ -58,12 +60,14 @@ export const Navbar: React.FC<NavbarProps> = ({
     const unsubscribe = onAuthStateChanged(auth, async (fbUser) => {
       if (!active) return;
       setIsAuthReady(false);
+      setFirebaseSignedIn(Boolean(fbUser));
       setIsVerifiedPlatformOwner(Boolean(
         fbUser?.emailVerified &&
         fbUser.email?.trim().toLowerCase() === 'anupamsarma997@gmail.com'
       ));
 
       if (!fbUser) {
+        setFirebaseSignedIn(false);
         setUser(undefined);
         setIsAuthReady(true);
         return;
@@ -74,6 +78,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         // Restore the Firestore profile before showing a signed-out UI.
         const profile = await store.loadFirebaseUserProfile(fbUser.uid);
         if (active && profile) setUser(profile);
+        else if (active) setUser(undefined);
       } catch (error) {
         console.warn('Google session profile restore notice:', error);
       } finally {
@@ -293,6 +298,14 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <span className="min-h-11 inline-flex items-center px-3 text-xs font-semibold text-slate-500" role="status" aria-live="polite">
                   Restoring…
                 </span>
+              ) : firebaseSignedIn ? (
+                <button
+                  onClick={onOpenAuth}
+                  title="Firebase session is active, but the MyThikana profile could not be loaded."
+                  className="min-h-11 whitespace-nowrap text-[11px] font-bold bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-200 px-3 py-2 rounded-xl"
+                >
+                  Session Active
+                </button>
               ) : (
                 <button
                   onClick={onOpenAuth}

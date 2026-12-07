@@ -1310,6 +1310,10 @@ class DataStore {
         update.subscriptionExpiryDate = trialEnd.toISOString();
       }
       await setDoc(doc(db, 'properties', id), update, { merge: true });
+      const savedSnapshot = await getDoc(doc(db, 'properties', id));
+      if (!savedSnapshot.exists() || savedSnapshot.data().status !== status) {
+        return { success: false, message: 'The database did not confirm the requested listing status. No success was reported; refresh and check the listing before retrying.' };
+      }
       const cachedIndex = this.properties.findIndex((item) => item.id === id);
       if (cachedIndex >= 0) this.properties[cachedIndex] = { ...this.properties[cachedIndex], ...prop, ...update };
       else this.properties.push({ ...prop, ...update });

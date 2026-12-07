@@ -2,7 +2,7 @@ import React, { lazy, Suspense, useState, useEffect } from 'react';
 import { UserRole, Property, RoomType } from './types';
 import { store } from './services/store';
 import { auth } from './lib/firebase';
-import { onAuthStateChanged } from 'firebase/auth';
+import { browserPopupRedirectResolver, getRedirectResult, onAuthStateChanged } from 'firebase/auth';
 import { AlertTriangle, Sparkles } from 'lucide-react';
 import { INDIA_CITIES } from './data/indiaLocations';
 
@@ -65,6 +65,14 @@ export function App() {
   useEffect(() => {
     if (!auth) return;
     let active = true;
+    // Explicitly consume the OAuth redirect result with the same browser resolver
+    // used to start the redirect. This surfaces provider/configuration errors
+    // instead of relying only on the auth-state event after navigation.
+    void getRedirectResult(auth, browserPopupRedirectResolver).catch((error: any) => {
+      if (!active) return;
+      const detail = `${error?.code || 'auth/redirect-result-error'}: ${error?.message || 'Google redirect could not be completed.'}`;
+      setAuthDiagnostic(detail);
+    });
     const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
       if (!active) return;
       if (isQrLandingRef.current) {

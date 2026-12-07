@@ -7,6 +7,7 @@ import {
   signInWithRedirect,
   setPersistence,
   browserLocalPersistence,
+  browserPopupRedirectResolver,
   createUserWithEmailAndPassword, 
   signInWithEmailAndPassword, 
   sendEmailVerification, 
@@ -100,12 +101,12 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         } catch {
           // Existing accounts still restore their saved Firestore role.
         }
-        await signInWithRedirect(auth, googleProvider);
+        await signInWithRedirect(auth, googleProvider, browserPopupRedirectResolver);
         return;
       }
 
       // Desktop browsers keep the popup flow.
-      const res = await signInWithPopup(auth, googleProvider);
+      const res = await signInWithPopup(auth, googleProvider, browserPopupRedirectResolver);
       const gUser = res.user;
       if (gUser.email) {
         const loggedInUser = await store.loginOrRegisterWithGoogle({
@@ -132,7 +133,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       } else if (err?.code === 'auth/popup-blocked' || err?.code === 'auth/cancelled-popup-request') {
         try {
           setSuccessMessage('Redirecting to Google Sign-In...');
-          await signInWithRedirect(auth, googleProvider);
+          await signInWithRedirect(auth, googleProvider, browserPopupRedirectResolver);
           return;
         } catch (redirectError: any) {
           console.warn('Google redirect failed:', redirectError);

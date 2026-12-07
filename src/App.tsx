@@ -80,12 +80,20 @@ export function App() {
         // has no profile document yet (for example after a successful Google
         // redirect whose result was already consumed), complete the same
         // UID-bound profile creation used by the Google sign-in flow.
+        let desiredRole: UserRole = 'owner';
+        try {
+          const pendingRole = sessionStorage.getItem('mythikana_google_desired_role');
+          if (pendingRole === 'owner' || pendingRole === 'customer') desiredRole = pendingRole;
+          sessionStorage.removeItem('mythikana_google_desired_role');
+        } catch {
+          // If session storage is unavailable, existing Firestore roles remain authoritative.
+        }
         const profile = await store.loginOrRegisterWithGoogle({
           email: firebaseUser.email || '',
           displayName: firebaseUser.displayName || undefined,
           photoURL: firebaseUser.photoURL || undefined,
           uid: firebaseUser.uid,
-          desiredRole: 'owner',
+          desiredRole,
         });
         if (!active) return;
         // Restore the actual role attached to the authenticated profile.

@@ -41,7 +41,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   selectedCity,
 }) => {
   const [user, setUser] = useState<User | undefined>(store.getCurrentUser());
-  const [isAuthReady, setIsAuthReady] = useState(true);
+  const [isAuthReady, setIsAuthReady] = useState(false);
   const [firebaseSignedIn, setFirebaseSignedIn] = useState(Boolean(auth?.currentUser));
   const [isVerifiedPlatformOwner, setIsVerifiedPlatformOwner] = useState(false);
   const [isDark, setIsDark] = useState<boolean>(store.getTheme());
@@ -49,14 +49,35 @@ export const Navbar: React.FC<NavbarProps> = ({
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   React.useEffect(() => {
-    return store.subscribe(() => {
+    // Firebase Auth is the source of truth for the Google session. Do not
+    // infer sign-in state only from store notifications: profile restoration
+    // can fail before the store emits, which previously left the UI saying
+    // "Sign In" even when Firebase had an authenticated user.
+    const unsubscribeAuth = auth
+      ? onAuthStateChanged(auth, (firebaseUser) => {
+          setFirebaseSignedIn(Boolean(firebaseUser));
+          setIsVerifiedPlatformOwner(Boolean(
+            firebaseUser?.emailVerified &&
+            firebaseUser.email?.trim().toLowerCase() === 'anupamsarma997@gmail.com'
+          ));
+          setIsAuthReady(true);
+        })
+      : (() => {
+          setFirebaseSignedIn(false);
+          setIsAuthReady(true);
+          return () => {};
+        })();
+
+    const unsubscribeStore = store.subscribe(() => {
       setUser(store.getCurrentUser());
-      setFirebaseSignedIn(Boolean(auth?.currentUser));
-      setIsAuthReady(true);
-      setIsVerifiedPlatformOwner(Boolean(auth?.currentUser?.emailVerified && auth.currentUser.email?.trim().toLowerCase() === 'anupamsarma997@gmail.com'));
       setIsDark(store.getTheme());
       setIsMobileFrame(store.getMobileFrame());
     });
+
+    return () => {
+      unsubscribeAuth();
+      unsubscribeStore();
+    };
   }, []);
 
   const POPULAR_CITIES = [

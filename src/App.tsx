@@ -81,10 +81,9 @@ export function App() {
           store.firestoreError = 'You are signed in with Google, but your MyThikana profile could not be loaded. Your Google session has not been signed out.';
           return;
         }
-        // Keep the public homepage as the landing screen after every normal
-        // site visit, even when an owner/admin Google session is remembered.
-        // Owners and admins can explicitly open their portal from the role switcher.
-        setCurrentRole('customer');
+        // Restore the actual role attached to the authenticated profile.
+        // Admin accounts enter the owner portal first; admin access remains separately guarded.
+        setCurrentRole(profile.role === 'admin' ? 'owner' : profile.role);
         setCurrentView('home');
       } catch (error: any) {
         if (active) {
@@ -524,7 +523,7 @@ export function App() {
             }}
             onSuccessRole={(role) => {
               setIsAuthOpen(false);
-              setCurrentRole('owner');
+              setCurrentRole(role === 'admin' ? 'owner' : role);
               setCurrentView('home');
               if (pendingAddProperty) {
                 setPendingAddProperty(false);

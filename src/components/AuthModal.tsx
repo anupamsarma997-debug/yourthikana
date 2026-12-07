@@ -86,13 +86,25 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
     setIsLoading(true);
     try {
-      // Explicitly persist the Firebase session before starting OAuth. This
-      // prevents a successful Google account chooser from returning to a
-      // signed-out UI when the browser reloads the app.
+      // Persist before OAuth. Android browsers and embedded webviews are
+      // more reliable with redirect than popup because the browser may not
+      // return the popup result to the original page.
       await setPersistence(auth, browserLocalPersistence);
 
-      // Use the remembered Google account by default. The provider does not
-      // force an account chooser; users can still switch accounts in Google.
+      const isMobileBrowser = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+      if (isMobileBrowser) {
+        // The app's auth-state listener consumes this after Google redirects
+        // back, preserving the selected role for a first-time registration.
+        try {
+          sessionStorage.setItem('mythikana_google_desired_role', role);
+        } catch {
+          // Existing accounts still restore their saved Firestore role.
+        }
+        await signInWithRedirect(auth, googleProvider);
+        return;
+      }
+
+      // Desktop browsers keep the popup flow.
       const res = await signInWithPopup(auth, googleProvider);
       const gUser = res.user;
       if (gUser.email) {

@@ -46,6 +46,7 @@ export const AdminDashboardView: React.FC = () => {
   const [banners, setBanners] = useState<BannerAd[]>(store.getAllBanners());
   const [transactions, setTransactions] = useState(store.getTransactions());
   const [reviewedPropertyIds, setReviewedPropertyIds] = useState<string[]>([]);
+  const [propertyActionInProgress, setPropertyActionInProgress] = useState<string | null>(null);
   const handleDocumentReviewChange = React.useCallback((propertyId: string, reviewed: boolean) => {
     setReviewedPropertyIds(current => reviewed
       ? (current.includes(propertyId) ? current : [...current, propertyId])
@@ -190,13 +191,20 @@ export const AdminDashboardView: React.FC = () => {
   const totalFeaturedCount = properties.filter((p) => isSearchBoostActive(p)).length;
 
   const handlePropertyStatus = async (propertyId: string, status: Property['status']) => {
+    if (propertyActionInProgress) return;
     const property = properties.find(item => item.id === propertyId);
     if (status === 'active' && property?.status === 'pending' && !reviewedPropertyIds.includes(propertyId)) {
-      alert('Please open and review the private Google Drive documents in this property row, then tick the document-review confirmation before approving. If no document is visible, ask the owner to upload it again.');
+      alert('Please preview every private Google Drive property document and tick the review confirmation before approving.');
       return;
     }
-    const result = await store.setPropertyStatus(propertyId, status);
-    alert(result.message || (result.success ? 'Listing updated.' : 'Could not update listing.'));
+    if (status === 'blocked' && !confirm('Hide this active property from public listings?')) return;
+    setPropertyActionInProgress(propertyId);
+    try {
+      const result = await store.setPropertyStatus(propertyId, status);
+      alert(result.message || (result.success ? 'Listing updated.' : 'Could not update listing.'));
+    } finally {
+      setPropertyActionInProgress(null);
+    }
   };
 
   const handleDeleteProperty = async (property: Property) => {
@@ -474,6 +482,7 @@ export const AdminDashboardView: React.FC = () => {
                       {p.status === 'pending' && (
                         <button
                           onClick={() => handlePropertyStatus(p.id, 'active')}
+                          disabled={propertyActionInProgress === p.id}
                           className="rounded-lg bg-emerald-600 px-2.5 py-1.5 text-[11px] font-bold text-white"
                         >
                           Approve
@@ -482,6 +491,7 @@ export const AdminDashboardView: React.FC = () => {
                       {p.status !== 'rejected' && (
                         <button
                           onClick={() => handlePropertyStatus(p.id, 'rejected')}
+                          disabled={propertyActionInProgress === p.id}
                           className="rounded-lg bg-amber-100 px-2.5 py-1.5 text-[11px] font-bold text-amber-800"
                         >
                           Reject
@@ -490,6 +500,7 @@ export const AdminDashboardView: React.FC = () => {
                       {p.status === 'active' ? (
                         <button
                           onClick={() => handlePropertyStatus(p.id, 'blocked')}
+                          disabled={propertyActionInProgress === p.id}
                           className="text-[11px] font-bold text-slate-600 dark:text-slate-300 hover:underline"
                         >
                           Hide
@@ -497,6 +508,7 @@ export const AdminDashboardView: React.FC = () => {
                       ) : (p.status === 'blocked' || p.status === 'rejected') ? (
                         <button
                           onClick={() => handlePropertyStatus(p.id, 'pending')}
+                          disabled={propertyActionInProgress === p.id}
                           className="text-[11px] font-bold text-blue-600 dark:text-blue-400 hover:underline"
                         >
                           Reopen

@@ -51,6 +51,7 @@ export function App() {
   const [selectedProperty, setSelectedProperty] = useState<Property | null>(null);
   const [selectedCity, setSelectedCity] = useState<string>('All Locations');
   const [authDiagnostic, setAuthDiagnostic] = useState<string>('');
+  const [isAuthOpen, setIsAuthOpen] = useState<boolean>(false);
 
   // A QR/referral URL is a public customer landing page, even when the
   // scanner's browser already has an owner/admin Firebase session.
@@ -108,10 +109,16 @@ export function App() {
         // Admin accounts enter the owner portal first; admin access remains separately guarded.
         setCurrentRole(profile.role === 'admin' ? 'owner' : profile.role);
         setCurrentView('home');
+        // Android Google sign-in uses a full-page OAuth redirect. The redirect
+        // reloads the app, so AuthModal cannot call its own onSuccess callback.
+        // Close it only after Firebase Auth AND the Firestore profile are ready.
+        setIsAuthOpen(false);
       } catch (error: any) {
         if (active) {
           const detail = `${error?.code || 'auth/profile-restore-error'}: ${error?.message || 'Could not restore your signed-in profile.'}`;
           setAuthDiagnostic(detail);
+          // Do not leave a blocking sign-in dialog over the diagnostic banner.
+          setIsAuthOpen(false);
         }
       }
     });
@@ -175,7 +182,6 @@ export function App() {
   }, [selectedCity]);
 
   // Modals
-  const [isAuthOpen, setIsAuthOpen] = useState<boolean>(false);
   const [isAIOpen, setIsAIOpen] = useState<boolean>(false);
   const [isWhatsAppOpen, setIsWhatsAppOpen] = useState<boolean>(false);
   const [isGalleryOpen, setIsGalleryOpen] = useState<boolean>(false);

@@ -63,6 +63,21 @@ export async function listPrivateDocuments(
   return Array.isArray(payload.files) ? payload.files : [];
 }
 
+export async function fetchPrivateDocumentBlob(fileId: string): Promise<Blob> {
+  const user = auth?.currentUser;
+  if (!user) throw new Error('Please sign in again.');
+  const token = await user.getIdToken();
+  const response = await fetch(`/api/private-documents/${encodeURIComponent(fileId)}`, {
+    headers: { Authorization: `Bearer ${token}` },
+    cache: 'no-store',
+  });
+  if (!response.ok) {
+    const payload = await response.json().catch(() => ({}));
+    throw new Error(payload?.error || 'Could not open private document.');
+  }
+  return response.blob();
+}
+
 export async function openPrivateDocument(fileId: string): Promise<void> {
   const user = auth?.currentUser;
   if (!user) throw new Error('Please sign in again.');

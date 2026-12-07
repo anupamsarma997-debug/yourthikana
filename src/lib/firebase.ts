@@ -1,6 +1,6 @@
 import { initializeApp, getApps, getApp } from 'firebase/app';
 import { getFirestore, initializeFirestore } from 'firebase/firestore';
-import { getAuth, initializeAuth, browserLocalPersistence, GoogleAuthProvider } from 'firebase/auth';
+import { getAuth, initializeAuth, browserLocalPersistence, browserPopupRedirectResolver, GoogleAuthProvider } from 'firebase/auth';
 import { getStorage } from 'firebase/storage';
 import { initializeAppCheck, ReCaptchaEnterpriseProvider, type AppCheck } from 'firebase/app-check';
 
@@ -74,7 +74,11 @@ if (isFirebaseConfigured) {
     // the Firebase user after a tab is closed or the app is reopened.
     // If Auth was initialized earlier by another module, safely reuse it.
     try {
-      auth = initializeAuth(app, { persistence: browserLocalPersistence });
+      auth = initializeAuth(app, {
+        persistence: browserLocalPersistence,
+        // Required for signInWithPopup and signInWithRedirect when using initializeAuth.
+        popupRedirectResolver: browserPopupRedirectResolver,
+      });
     } catch (authInitError) {
       // Reuse an Auth instance only when another module/HMR already initialized it.
       // Keep the original initialization error visible if Firebase cannot provide it.

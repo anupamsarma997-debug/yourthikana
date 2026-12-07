@@ -75,12 +75,20 @@ export function App() {
         return;
       }
       try {
-        const profile = await store.loadFirebaseUserProfile(firebaseUser.uid);
+        // First restore an existing Firestore profile. If this Firebase account
+        // has no profile document yet (for example after a successful Google
+        // redirect whose result was already consumed), complete the same
+        // UID-bound profile creation used by the Google sign-in flow.
+        const existingProfile = await store.loadFirebaseUserProfile(firebaseUser.uid);
         if (!active) return;
-        if (!profile) {
-          store.firestoreError = 'You are signed in with Google, but your MyThikana profile could not be loaded. Your Google session has not been signed out.';
-          return;
-        }
+        const profile = existingProfile || await store.loginOrRegisterWithGoogle({
+          email: firebaseUser.email || '',
+          displayName: firebaseUser.displayName || undefined,
+          photoURL: firebaseUser.photoURL || undefined,
+          uid: firebaseUser.uid,
+          desiredRole: 'owner',
+        });
+        if (!active) return;
         // Restore the actual role attached to the authenticated profile.
         // Admin accounts enter the owner portal first; admin access remains separately guarded.
         setCurrentRole(profile.role === 'admin' ? 'owner' : profile.role);

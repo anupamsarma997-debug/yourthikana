@@ -253,7 +253,16 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       alert(`Welcome back, ${loggedInUser.name}! (@${loggedInUser.username}) Logged in successfully.`);
       onClose();
     } catch (err: any) {
-      setErrorMessage(err?.message || 'Login failed.');
+      console.error('Login error code:', err?.code || err);
+      if (err?.code === 'auth/invalid-credential' || err?.code === 'auth/wrong-password' || err?.code === 'auth/user-not-found') {
+        setErrorMessage('Email/password did not match an existing account. Check the email and password, or use Forgot Password to reset it. If you are new to MyThikana, choose Sign Up to create an account.');
+      } else if (err?.code === 'auth/too-many-requests') {
+        setErrorMessage('Too many sign-in attempts. Please wait a while and try again, or reset your password.');
+      } else if (err?.code === 'auth/invalid-email') {
+        setErrorMessage('Please enter a valid email address.');
+      } else {
+        setErrorMessage(err?.message || 'Login failed. Please try again.');
+      }
     } finally {
       setIsLoading(false);
     }

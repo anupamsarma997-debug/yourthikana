@@ -39,8 +39,6 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   targetPropertyTitle,
   requiredOwnerId
 }) => {
-  if (!isOpen) return null;
-
   const [mode, setMode] = useState<'login' | 'register' | 'forgot_password'>(initialMode);
   const [role, setRole] = useState<UserRole>('owner');
 
@@ -70,6 +68,9 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
   // Helper notice if editing specific property
   const targetPropertyOwner = requiredOwnerId ? store.getUsers().find(u => u.id === requiredOwnerId) : null;
+
+  // Keep hook order stable when the modal opens and closes.
+  if (!isOpen) return null;
 
   // 1-Click Google Sign-In
   const handleGoogleSignIn = async () => {

@@ -511,7 +511,9 @@ class DataStore {
 
         const userUnsub = onSnapshot(doc(db, 'users', fbUser.uid), async (docSnap) => {
           if (docSnap.exists()) {
-            const uData = { id: docSnap.id, ...docSnap.data() } as User;
+            // Always make the authenticated Firebase UID canonical. Older documents may contain
+            // a stale `id` field that must never override the document ID.
+            const uData = { ...docSnap.data(), id: fbUser.uid, googleUid: fbUser.uid } as User;
             const idx = this.users.findIndex((u) => u.id === fbUser.uid || u.googleUid === fbUser.uid);
             if (idx >= 0) this.users[idx] = { ...this.users[idx], ...uData, id: fbUser.uid };
             else this.users.push(uData);
@@ -555,7 +557,7 @@ class DataStore {
 
             if (admin) {
               const usersUnsub = onSnapshot(collection(db, 'users'), (snapshot) => {
-                const remoteUsers = snapshot.docs.map((item) => ({ id: item.id, ...item.data() } as User));
+                const remoteUsers = snapshot.docs.map((item) => ({ ...item.data(), id: item.id, googleUid: item.id } as User));
                 const byId = new Map<string, User>();
                 this.users.forEach((user) => byId.set(user.id, user));
                 remoteUsers.forEach((user) => byId.set(user.id, user));
@@ -742,7 +744,7 @@ class DataStore {
   }
 
   public getCurrentUser(): User | undefined {
-    return this.users.find((u) => u.id === this.currentUserId);
+    return this.users.find((u) => u.id === this.currentUserId || u.googleUid === this.currentUserId);
   }
 
   public getUsers(): User[] {

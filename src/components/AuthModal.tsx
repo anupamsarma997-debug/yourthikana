@@ -5,6 +5,8 @@ import { X, ShieldCheck, Mail, Lock, CheckCircle2, AlertCircle, RefreshCw, Send,
 import { 
   signInWithPopup,
   signInWithRedirect,
+  setPersistence,
+  browserLocalPersistence,
   createUserWithEmailAndPassword, 
   signInWithEmailAndPassword, 
   sendEmailVerification, 
@@ -84,16 +86,13 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
     setIsLoading(true);
     try {
-      // On Android, use a full-page redirect so Google authentication runs in
-      // the same browser context and can show the account chooser reliably.
-      // Auth persistence is configured centrally in firebase.ts; do not downgrade it here.
-      const isAndroid = typeof navigator !== 'undefined' && /Android/i.test(navigator.userAgent);
+      // Explicitly persist the Firebase session before starting OAuth. This
+      // prevents a successful Google account chooser from returning to a
+      // signed-out UI when the browser reloads the app.
+      await setPersistence(auth, browserLocalPersistence);
 
-      if (isAndroid) {
-        await signInWithRedirect(auth, googleProvider);
-        return;
-      }
-
+      // Start with a user-initiated popup on mobile Chrome as well as desktop.
+      // Redirect is retained only as a fallback when the browser blocks popups.
       const res = await signInWithPopup(auth, googleProvider);
       const gUser = res.user;
       if (gUser.email) {

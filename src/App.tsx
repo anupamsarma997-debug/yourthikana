@@ -62,41 +62,26 @@ export function App() {
   ));
 
   // Restore the authenticated user's app role after refresh or reopening the website.
-  // Firebase may keep the Google session while React state starts from the customer view.
+  // Android uses a full-page OAuth redirect, so consume its result explicitly and
+  // report a useful diagnostic if the expected redirect returns without a user.
   useEffect(() => {
     if (!auth) return;
     let active = true;
-    // Explicitly consume the OAuth redirect result with the same browser resolver
-    // used to start the redirect. This surfaces provider/configuration errors
-    // instead of relying only on the auth-state event after navigation.
-    void getRedirectResult(auth, browserPopupRedirectResolver).catch((error: any) => {
-      if (!active) return;
-      const detail = `${error?.code || 'auth/redirect-result-error'}: ${error?.message || 'Google redirect could not be completed.'}`;
-      setAuthDiagnostic(detail);
-    });
-    const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
-      if (!active) return;
-      if (isQrLandingRef.current) {
-        setCurrentRole('customer');
-        return;
-      }
-      if (!firebaseUser) {
-        setCurrentRole('customer');
-        return;
-      }
+    const processedUids = new Set<string>();
+
+    const restoreProfile = async (firebaseUser: NonNullable<typeof auth.currentUser>) => {
+      if (!active || isQrLandingRef.current || processedUids.has(firebaseUser.uid)) return;
+      processedUids.add(firebaseUser.uid);
       try {
-        // First restore an existing Firestore profile. If this Firebase account
-        // has no profile document yet (for example after a successful Google
-        // redirect whose result was already consumed), complete the same
-        // UID-bound profile creation used by the Google sign-in flow.
         let desiredRole: UserRole = 'owner';
         try {
           const pendingRole = sessionStorage.getItem('mythikana_google_desired_role');
           if (pendingRole === 'owner' || pendingRole === 'customer') desiredRole = pendingRole;
           sessionStorage.removeItem('mythikana_google_desired_role');
         } catch {
-          // If session storage is unavailable, existing Firestore roles remain authoritative.
+          // Existing accounts still restore their saved Firestore role.
         }
+
         const profile = await store.loginOrRegisterWithGoogle({
           email: firebaseUser.email || '',
           displayName: firebaseUser.displayName || undefined,
@@ -105,23 +90,69 @@ export function App() {
           desiredRole,
         });
         if (!active) return;
-        // Restore the actual role attached to the authenticated profile.
-        // Admin accounts enter the owner portal first; admin access remains separately guarded.
         setCurrentRole(profile.role === 'admin' ? 'owner' : profile.role);
         setCurrentView('home');
-        // Android Google sign-in uses a full-page OAuth redirect. The redirect
-        // reloads the app, so AuthModal cannot call its own onSuccess callback.
-        // Close it only after Firebase Auth AND the Firestore profile are ready.
         setIsAuthOpen(false);
+        setAuthDiagnostic('');
       } catch (error: any) {
-        if (active) {
-          const detail = `${error?.code || 'auth/profile-restore-error'}: ${error?.message || 'Could not restore your signed-in profile.'}`;
-          setAuthDiagnostic(detail);
-          // Do not leave a blocking sign-in dialog over the diagnostic banner.
-          setIsAuthOpen(false);
-        }
+        processedUids.delete(firebaseUser.uid);
+        if (!active) return;
+        const detail = `${error?.code || 'auth/profile-restore-error'}: ${error?.message || 'Could not restore your signed-in profile.'}`;
+        setAuthDiagnostic(detail);
+        setIsAuthOpen(false);
+      }
+    };
+
+    // Register the auth-state listener immediately; Firebase can emit the user
+    // before or after getRedirectResult resolves.
+    const unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
+      if (!active) return;
+      if (isQrLandingRef.current) {
+        setCurrentRole('customer');
+        return;
+      }
+      if (firebaseUser) {
+        void restoreProfile(firebaseUser);
+      } else {
+        setCurrentRole('customer');
       }
     });
+
+    void getRedirectResult(auth, browserPopupRedirectResolver)
+      .then((redirectResult) => {
+        if (!active || isQrLandingRef.current) return;
+        const redirectUser = redirectResult?.user || auth.currentUser;
+        if (redirectUser) {
+          void restoreProfile(redirectUser);
+          return;
+        }
+
+        // A missing redirect result is normal on ordinary page visits. It is
+        // an actionable failure only when this tab was marked as awaiting Google.
+        let wasAwaitingGoogleRedirect = false;
+        try {
+          wasAwaitingGoogleRedirect = sessionStorage.getItem('mythikana_google_desired_role') !== null;
+          if (wasAwaitingGoogleRedirect) sessionStorage.removeItem('mythikana_google_desired_role');
+        } catch {
+          // Storage may be unavailable; avoid showing a false error.
+        }
+        if (wasAwaitingGoogleRedirect) {
+          setAuthDiagnostic('auth/redirect-no-user: Google returned to MyThikana, but Firebase did not provide a signed-in account. Please try Google Sign-In again. If it repeats, share this exact message with support.');
+          setIsAuthOpen(false);
+        }
+      })
+      .catch((error: any) => {
+        if (!active) return;
+        try {
+          sessionStorage.removeItem('mythikana_google_desired_role');
+        } catch {
+          // Ignore unavailable session storage.
+        }
+        const detail = `${error?.code || 'auth/redirect-result-error'}: ${error?.message || 'Google redirect could not be completed.'}`;
+        setAuthDiagnostic(detail);
+        setIsAuthOpen(false);
+      });
+
     return () => {
       active = false;
       unsubscribe();

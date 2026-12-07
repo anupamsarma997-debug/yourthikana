@@ -1,6 +1,10 @@
 {
   "rewrites": [
     {
+      "source": "/__/auth/:path*",
+      "destination": "https://yourthikana-e53a5.firebaseapp.com/__/auth/:path*"
+    },
+    {
       "source": "/api/private-documents/upload",
       "destination": "/api/private-documents-upload"
     },

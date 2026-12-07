@@ -41,7 +41,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   selectedCity,
 }) => {
   const [user, setUser] = useState<User | undefined>(store.getCurrentUser());
-  const [isAuthReady, setIsAuthReady] = useState(!auth);
+  const [isAuthReady, setIsAuthReady] = useState(true);
   const [firebaseSignedIn, setFirebaseSignedIn] = useState(Boolean(auth?.currentUser));
   const [isVerifiedPlatformOwner, setIsVerifiedPlatformOwner] = useState(false);
   const [isDark, setIsDark] = useState<boolean>(store.getTheme());
@@ -49,53 +49,11 @@ export const Navbar: React.FC<NavbarProps> = ({
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   React.useEffect(() => {
-    if (!auth) {
-      setIsVerifiedPlatformOwner(false);
-      setFirebaseSignedIn(false);
-      setIsAuthReady(true);
-      return;
-    }
-
-    let active = true;
-    const unsubscribe = onAuthStateChanged(auth, async (fbUser) => {
-      if (!active) return;
-      setIsAuthReady(false);
-      setFirebaseSignedIn(Boolean(fbUser));
-      setIsVerifiedPlatformOwner(Boolean(
-        fbUser?.emailVerified &&
-        fbUser.email?.trim().toLowerCase() === 'anupamsarma997@gmail.com'
-      ));
-
-      if (!fbUser) {
-        setFirebaseSignedIn(false);
-        setUser(undefined);
-        setIsAuthReady(true);
-        return;
-      }
-
-      try {
-        // Firebase Auth is the source of truth after Android resumes or reloads.
-        // Restore the Firestore profile before showing a signed-out UI.
-        const profile = await store.loadFirebaseUserProfile(fbUser.uid);
-        // A Firestore lookup can return no document while a legacy/local profile
-        // is already selected by the sign-in flow. Preserve that valid session.
-        if (active) setUser(profile || store.getCurrentUser());
-      } catch (error) {
-        console.warn('Google session profile restore notice:', error);
-      } finally {
-        if (active) setIsAuthReady(true);
-      }
-    });
-
-    return () => {
-      active = false;
-      unsubscribe();
-    };
-  }, []);
-
-  React.useEffect(() => {
     return store.subscribe(() => {
       setUser(store.getCurrentUser());
+      setFirebaseSignedIn(Boolean(auth?.currentUser));
+      setIsAuthReady(true);
+      setIsVerifiedPlatformOwner(Boolean(auth?.currentUser?.emailVerified && auth.currentUser.email?.trim().toLowerCase() === 'anupamsarma997@gmail.com'));
       setIsDark(store.getTheme());
       setIsMobileFrame(store.getMobileFrame());
     });

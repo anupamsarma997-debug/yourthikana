@@ -76,7 +76,15 @@ if (isFirebaseConfigured) {
     try {
       auth = initializeAuth(app, { persistence: browserLocalPersistence });
     } catch (authInitError) {
-      auth = getAuth(app);
+      // Reuse an Auth instance only when another module/HMR already initialized it.
+      // Keep the original initialization error visible if Firebase cannot provide it.
+      try {
+        auth = getAuth(app);
+        console.info('Reusing the existing Firebase Auth instance.');
+      } catch (reuseError) {
+        console.error('Firebase Auth initialization failed:', authInitError, reuseError);
+        throw authInitError;
+      }
     }
     storage = getStorage(app);
   } catch (e: any) {

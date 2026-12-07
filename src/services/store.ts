@@ -5,6 +5,8 @@ import { collection, doc, setDoc, deleteDoc, onSnapshot, query, where, getDoc, g
 import { onAuthStateChanged, signOut } from 'firebase/auth';
 import { isSubscriptionAccessActive } from '../utils/subscriptionAccess';
 
+const googleProfileInFlight = new Map<string, Promise<User>>();
+
 const STORAGE_KEYS = {
   USERS: 'thikana_users_v1',
   PROPERTIES: 'thikana_properties_v1',
@@ -621,7 +623,29 @@ class DataStore {
     this.notify();
   }
 
-  public async loginOrRegisterWithGoogle(googleData: {
+  public loginOrRegisterWithGoogle(googleData: {
+    email: string;
+    displayName?: string | null;
+    photoURL?: string | null;
+    uid?: string;
+    desiredRole?: UserRole;
+  }): Promise<User> {
+    const uid = googleData.uid;
+    if (!uid) return this.loginOrRegisterWithGoogleInternal(googleData);
+    const pending = googleProfileInFlight.get(uid);
+    if (pending) return pending;
+    const operation = this.loginOrRegisterWithGoogleInternal(googleData);
+    googleProfileInFlight.set(uid, operation);
+    operation.finally(() => {
+      if (googleProfileInFlight.get(uid) === operation) googleProfileInFlight.delete(uid);
+    }).catch(() => {
+      // The original promise remains responsible for surfacing the sign-in error.
+    });
+    return operation;
+  }
+
+  private async loginOrRegisterWithGoogleInternal(googleData: {
+
     email: string;
     displayName?: string | null;
     photoURL?: string | null;

@@ -24,7 +24,9 @@ export const isFirebaseConfigured = Boolean(apiKey && projectId);
 
 const firebaseConfig = {
   apiKey: apiKey || '',
-  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN || config.authDomain || '',
+  // Use the site's own domain for Firebase Auth to avoid cross-site storage blocking on Android Chrome.
+  // Vercel proxies /__/auth/* to the Firebase project's auth helper endpoints.
+  authDomain: 'mythikana.vercel.app',
   projectId: projectId || '',
   storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET || config.storageBucket || '',
   messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID || config.messagingSenderId || '',

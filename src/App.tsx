@@ -50,6 +50,7 @@ export function App() {
   const [currentView, setCurrentView] = useState<'home' | 'property-detail'>('home');
   const [selectedProperty, setSelectedProperty] = useState<Property | null>(null);
   const [selectedCity, setSelectedCity] = useState<string>('All Locations');
+  const [authDiagnostic, setAuthDiagnostic] = useState<string>('');
 
   // A QR/referral URL is a public customer landing page, even when the
   // scanner's browser already has an owner/admin Firebase session.
@@ -95,7 +96,8 @@ export function App() {
         setCurrentView('home');
       } catch (error: any) {
         if (active) {
-          store.firestoreError = error?.message || 'Could not restore your signed-in profile. Please refresh once.';
+          const detail = `${error?.code || 'auth/profile-restore-error'}: ${error?.message || 'Could not restore your signed-in profile.'}`;
+          setAuthDiagnostic(detail);
         }
       }
     });
@@ -126,13 +128,14 @@ export function App() {
         setCurrentView('home');
       } catch (error: any) {
         if (active) {
-          store.firestoreError = error?.message || 'Google sign-in completed, but your YourThikana profile could not be restored.';
+          setAuthDiagnostic(`${error?.code || 'auth/profile-creation-error'}: ${error?.message || 'Google sign-in completed, but your MyThikana profile could not be restored.'}`);
         }
       }
     }).catch((error: any) => {
       // A missing redirect result is normal on ordinary page loads.
       if (error?.code && error.code !== 'auth/no-auth-event') {
-        console.warn('Google redirect completion notice:', error);
+        console.error('Google redirect completion error:', error);
+        setAuthDiagnostic(`${error?.code || 'auth/redirect-error'}: ${error?.message || 'Google redirect could not be completed.'}`);
       }
     });
     return () => { active = false; };
@@ -405,6 +408,13 @@ export function App() {
           onSelectCity={setSelectedCity}
           selectedCity={selectedCity}
         />
+
+        {authDiagnostic && (
+          <div className="bg-red-50 dark:bg-red-950/80 border-b border-red-200 dark:border-red-800 text-red-900 dark:text-red-100 px-4 py-3 text-xs sm:text-sm font-medium flex items-start justify-between gap-3" role="alert">
+            <div className="min-w-0"><strong>Google Sign-In diagnostic:</strong> <span className="break-words">{authDiagnostic}</span></div>
+            <button onClick={() => setAuthDiagnostic('')} className="underline shrink-0">Dismiss</button>
+          </div>
+        )}
 
         {/* Firestore Configuration Error Banner (Dismissable) */}
         {!isNoticeDismissed && store.firestoreError && (

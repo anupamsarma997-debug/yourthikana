@@ -77,8 +77,9 @@ export const Navbar: React.FC<NavbarProps> = ({
         // Firebase Auth is the source of truth after Android resumes or reloads.
         // Restore the Firestore profile before showing a signed-out UI.
         const profile = await store.loadFirebaseUserProfile(fbUser.uid);
-        if (active && profile) setUser(profile);
-        else if (active) setUser(undefined);
+        // A Firestore lookup can return no document while a legacy/local profile
+        // is already selected by the sign-in flow. Preserve that valid session.
+        if (active) setUser(profile || store.getCurrentUser());
       } catch (error) {
         console.warn('Google session profile restore notice:', error);
       } finally {

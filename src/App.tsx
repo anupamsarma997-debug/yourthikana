@@ -82,13 +82,41 @@ export function App() {
           // Existing accounts still restore their saved Firestore role.
         }
 
-        const profile = await store.loginOrRegisterWithGoogle({
-          email: firebaseUser.email || '',
-          displayName: firebaseUser.displayName || undefined,
-          photoURL: firebaseUser.photoURL || undefined,
-          uid: firebaseUser.uid,
-          desiredRole,
-        });
+        // Recover automatically from short Firebase/Firestore network interruptions.
+        // Profile creation is idempotent for this UID, and the store also deduplicates
+        // concurrent requests, so a bounded retry cannot create duplicate accounts.
+        const transientCodes = new Set([
+          'unavailable',
+          'deadline-exceeded',
+          'network-request-failed',
+          'internal',
+          'unknown',
+          'aborted',
+        ]);
+        let profile: Awaited<ReturnType<typeof store.loginOrRegisterWithGoogle>> | null = null;
+        let lastError: any = null;
+        for (let attempt = 0; attempt < 3; attempt += 1) {
+          if (!active) return;
+          try {
+            profile = await store.loginOrRegisterWithGoogle({
+              email: firebaseUser.email || '',
+              displayName: firebaseUser.displayName || undefined,
+              photoURL: firebaseUser.photoURL || undefined,
+              uid: firebaseUser.uid,
+              desiredRole,
+            });
+            lastError = null;
+            break;
+          } catch (error: any) {
+            lastError = error;
+            const rawCode = String(error?.code || '');
+            const code = rawCode.startsWith('firestore/') ? rawCode.slice(10) : rawCode.startsWith('auth/') ? rawCode.slice(5) : rawCode;
+            if (!transientCodes.has(code) || attempt === 2) break;
+            // Exponential backoff: 0.8s, then 1.6s. Do not keep retrying indefinitely.
+            await new Promise(resolve => window.setTimeout(resolve, 800 * (2 ** attempt)));
+          }
+        }
+        if (lastError || !profile) throw lastError || new Error('Could not restore your signed-in profile.');
         if (!active) return;
         setCurrentRole(profile.role === 'admin' ? 'owner' : profile.role);
         setCurrentView('home');

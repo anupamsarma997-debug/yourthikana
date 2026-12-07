@@ -91,8 +91,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       // signed-out UI when the browser reloads the app.
       await setPersistence(auth, browserLocalPersistence);
 
-      // Start with a user-initiated popup on mobile Chrome as well as desktop.
-      // Redirect is retained only as a fallback when the browser blocks popups.
+      // Use the remembered Google account by default. The provider does not
+      // force an account chooser; users can still switch accounts in Google.
       const res = await signInWithPopup(auth, googleProvider);
       const gUser = res.user;
       if (gUser.email) {

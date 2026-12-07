@@ -1,6 +1,6 @@
 import { initializeApp, getApps, getApp } from 'firebase/app';
 import { getFirestore, initializeFirestore } from 'firebase/firestore';
-import { getAuth, GoogleAuthProvider } from 'firebase/auth';
+import { getAuth, initializeAuth, browserLocalPersistence, GoogleAuthProvider } from 'firebase/auth';
 import { getStorage } from 'firebase/storage';
 import { initializeAppCheck, ReCaptchaEnterpriseProvider, type AppCheck } from 'firebase/app-check';
 
@@ -70,9 +70,14 @@ if (isFirebaseConfigured) {
         db = getFirestore(app);
       }
     }
-    // Use Firebase's standard browser Auth initialization. This is more
-    // compatible with embedded mobile browsers and reuses an existing instance.
-    auth = getAuth(app);
+    // Persist browser sessions in local storage so Android Chrome can restore
+    // the Firebase user after a tab is closed or the app is reopened.
+    // If Auth was initialized earlier by another module, safely reuse it.
+    try {
+      auth = initializeAuth(app, { persistence: browserLocalPersistence });
+    } catch (authInitError) {
+      auth = getAuth(app);
+    }
     storage = getStorage(app);
   } catch (e: any) {
     firebaseConfigError = e?.message || String(e);
@@ -127,9 +132,8 @@ export const checkFirebaseDiagnostics = (): FirebaseDiagnostic => {
 
 export { app, db, auth, storage, appCheck, firebaseConfigError };
 export const googleProvider = new GoogleAuthProvider();
-googleProvider.setCustomParameters({
-  prompt: 'select_account',
-});
+// Do not force prompt=select_account: that makes Google show the account
+// chooser on every OAuth attempt instead of reusing the remembered account.
 export default app;
 
 

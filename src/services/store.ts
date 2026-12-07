@@ -713,9 +713,12 @@ class DataStore {
     if (!db || !uid) return undefined;
     const profileSnapshot = await getDoc(doc(db, 'users', uid));
     if (profileSnapshot.exists()) {
-      const remote = { id: uid, ...profileSnapshot.data() } as User;
+      // The Firestore document ID (Firebase Auth UID) is canonical.
+      // Older profile documents may contain a stale "id" field; never let that
+      // stored field override the authenticated UID or getCurrentUser() will fail.
+      const remote = { ...profileSnapshot.data(), id: uid, googleUid: uid } as User;
       const index = this.users.findIndex((u) => u.id === uid || u.googleUid === uid);
-      if (index >= 0) this.users[index] = { ...this.users[index], ...remote, id: uid };
+      if (index >= 0) this.users[index] = { ...this.users[index], ...remote, id: uid, googleUid: uid };
       else this.users.push(remote);
       this.currentUserId = uid;
       this.notify();

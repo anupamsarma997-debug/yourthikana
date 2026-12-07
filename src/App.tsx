@@ -109,7 +109,8 @@ export function App() {
             break;
           } catch (error: any) {
             lastError = error;
-            const code = String(error?.code || '').replace(/^firestore\\//, '').replace(/^auth\\//, '');
+            const rawCode = String(error?.code || '');
+            const code = rawCode.startsWith('firestore/') ? rawCode.slice(10) : rawCode.startsWith('auth/') ? rawCode.slice(5) : rawCode;
             if (!transientCodes.has(code) || attempt === 2) break;
             // Exponential backoff: 0.8s, then 1.6s. Do not keep retrying indefinitely.
             await new Promise(resolve => window.setTimeout(resolve, 800 * (2 ** attempt)));

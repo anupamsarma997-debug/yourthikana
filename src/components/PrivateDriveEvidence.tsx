@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { FileImage, RefreshCw, Download, X } from 'lucide-react';
 import { fetchPrivateDocumentBlob, listPrivateDocuments, type PrivateApplicationCollection, type PrivateDriveFile } from '../lib/privateDrive';
 
-export const PrivateDriveEvidence: React.FC<{ collection: PrivateApplicationCollection; applicationId: string; onCount?: (count: number) => void }> = ({ collection, applicationId, onCount }) => {
+export const PrivateDriveEvidence: React.FC<{ collection: PrivateApplicationCollection; applicationId: string; onCount?: (count: number) => void; onAllReviewed?: (reviewed: boolean) => void }> = ({ collection, applicationId, onCount, onAllReviewed }) => {
   const [files, setFiles] = useState<PrivateDriveFile[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -33,6 +33,7 @@ export const PrivateDriveEvidence: React.FC<{ collection: PrivateApplicationColl
   };
   const reviewableFiles = files.filter(file => file.category === 'property_document');
   const allReviewed = reviewableFiles.length > 0 && reviewableFiles.every(file => reviewedIds.includes(file.id));
+  useEffect(() => { onAllReviewed?.(allReviewed); }, [allReviewed, onAllReviewed]);
   return <div className="space-y-2 rounded-xl border border-slate-200 p-3 dark:border-slate-700">
     <div className="flex items-center justify-between gap-2"><p className="text-xs font-bold">Private evidence — Admin only</p><button type="button" onClick={() => void load()} disabled={loading} className="inline-flex min-h-9 items-center gap-1 text-xs font-bold text-blue-700 disabled:opacity-50"><RefreshCw className="h-3.5 w-3.5" />Refresh</button></div>
     {loading && <p className="text-xs text-slate-500">Loading private documents…</p>}

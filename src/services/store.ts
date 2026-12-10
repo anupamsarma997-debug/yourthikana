@@ -1086,7 +1086,7 @@ class DataStore {
 
   public async addProperty(
     prop: Omit<Property, 'id' | 'createdAt' | 'rating' | 'reviewsCount' | 'isVerified' | 'isFeatured' | 'status' | 'subscriptionPlan' | 'subscriptionPrice' | 'subscriptionExpiresAt' | 'subscriptionExpiryDate'>,
-    planType: 'standard_1000' | 'standard_1500' = 'standard_1000'
+    planType: 'standard_299' | 'standard_1500' = 'standard_299'
   ): Promise<Property> {
     const firebaseUid = auth?.currentUser?.uid;
     const firebaseEmail = auth?.currentUser?.email;
@@ -1303,8 +1303,8 @@ class DataStore {
         update.subscriptionTrialEndsAt = trialEnd.toISOString();
         update.subscriptionTrialEndsAtTimestamp = Timestamp.fromDate(trialEnd);
         update.subscriptionStatus = prop.subscriptionStatus || (trialEnd.getTime() > now.getTime() ? 'trial' : 'expired');
-        update.subscriptionPlan = prop.subscriptionPlan || 'standard_1000';
-        update.subscriptionPrice = typeof prop.subscriptionPrice === 'number' ? prop.subscriptionPrice : 1000;
+        update.subscriptionPlan = prop.subscriptionPlan || 'standard_299';
+        update.subscriptionPrice = typeof prop.subscriptionPrice === 'number' ? prop.subscriptionPrice : 299;
         update.subscriptionExpiresAt = trialEnd.toISOString();
         update.subscriptionExpiresAtTimestamp = Timestamp.fromDate(trialEnd);
         update.subscriptionExpiryDate = trialEnd.toISOString();
@@ -1423,7 +1423,7 @@ class DataStore {
     const prop = this.getPropertyById(propertyId);
     if (!prop) return;
 
-    const price = 1000;
+    const price = 299;
     const now = new Date();
     const currentExpiry = new Date(prop.subscriptionExpiresAt || prop.subscriptionExpiryDate || now.toISOString());
     const startDate = currentExpiry > now ? currentExpiry : now;
@@ -1433,7 +1433,7 @@ class DataStore {
     prop.subscriptionExpiresAt = newExpiry.toISOString();
     prop.subscriptionExpiryDate = newExpiry.toISOString();
     prop.subscriptionStatus = 'active';
-    prop.subscriptionPlan = 'standard_1000';
+    prop.subscriptionPlan = 'standard_299';
     prop.subscriptionPrice = price;
     prop.status = 'active';
 
@@ -1453,7 +1453,7 @@ class DataStore {
       ownerName: prop.ownerName,
       propertyId: prop.id,
       propertyName: prop.title,
-      type: 'standard_1000',
+      type: 'standard_299',
       planName: planName || 'Standard Listing Renewal',
       amount: price,
       date: now.toISOString().split('T')[0],

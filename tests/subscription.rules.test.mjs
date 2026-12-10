@@ -37,7 +37,7 @@ function applicationData(overrides = {}) {
     ownerUid: 'owner-1',
     propertyId: 'active-property',
     propertyTitle: 'Test property',
-    amount: 1000,
+    amount: 299,
     status: 'awaiting_payment',
     paymentStatus: 'pending',
     paymentUtr: '',
@@ -48,14 +48,14 @@ function applicationData(overrides = {}) {
   };
 }
 
-test('only the property owner can create a ₹1,000 monthly subscription application', async () => {
+test('only the property owner can create a ₹299 monthly subscription application', async () => {
   const ownerDb = env.authenticatedContext('owner-1').firestore();
   const otherDb = env.authenticatedContext('owner-2').firestore();
   await assertSucceeds(setDoc(doc(ownerDb, 'subscriptionApplications', 'sub-1'), applicationData()));
   await assertFails(setDoc(doc(otherDb, 'subscriptionApplications', 'sub-2'), applicationData({ ownerUid: 'owner-2' })));
 });
 
-test('monthly subscription application rejects any amount other than ₹1,000', async () => {
+test('monthly subscription application rejects any amount other than ₹299', async () => {
   const ownerDb = env.authenticatedContext('owner-1').firestore();
   await assertFails(setDoc(doc(ownerDb, 'subscriptionApplications', 'sub-bad'), applicationData({ amount: 1500 })));
 });
@@ -178,8 +178,8 @@ test('only the verified platform admin can activate a paid subscription and writ
   const expiry = '2026-12-24T00:00:00.000Z';
   const batch = writeBatch(adminDb);
   batch.update(doc(adminDb, 'subscriptionApplications', 'sub-admin-test'), { status: 'approved', verifiedUntil: expiry, reviewedAt: Timestamp.now(), reviewedBy: 'admin-1' });
-  batch.update(doc(adminDb, 'properties', 'active-property'), { subscriptionStatus: 'active', subscriptionPlan: 'standard_1000', subscriptionPrice: 1000, subscriptionExpiresAt: expiry, subscriptionExpiresAtTimestamp: Timestamp.fromDate(new Date(expiry)), subscriptionExpiryDate: expiry });
-  batch.set(doc(adminDb, 'transactions', 'subscription-sub-admin-test'), { id: 'subscription-sub-admin-test', ownerId: 'owner-1', propertyId: 'active-property', amount: 1000, type: 'standard_1000' });
+  batch.update(doc(adminDb, 'properties', 'active-property'), { subscriptionStatus: 'active', subscriptionPlan: 'standard_299', subscriptionPrice: 299, subscriptionExpiresAt: expiry, subscriptionExpiresAtTimestamp: Timestamp.fromDate(new Date(expiry)), subscriptionExpiryDate: expiry });
+  batch.set(doc(adminDb, 'transactions', 'subscription-sub-admin-test'), { id: 'subscription-sub-admin-test', ownerId: 'owner-1', propertyId: 'active-property', amount: 299, type: 'standard_299' });
   await assertSucceeds(batch.commit());
 });
 

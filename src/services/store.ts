@@ -1168,7 +1168,7 @@ class DataStore {
     } catch (err: any) {
       this.firestoreError = 'A temporary service issue prevented this action. Please try again later.';
       if (err?.message?.startsWith('DUPLICATE_PROPERTY:')) {
-        throw new Error(err.message);
+        throw new Error('This property already appears on MyThikana. Duplicate listings are not allowed.');
       }
       const code = err?.code || 'unknown';
       const detail = err?.message || String(err);

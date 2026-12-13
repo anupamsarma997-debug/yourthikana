@@ -16,7 +16,7 @@ export const PrivateDriveEvidence: React.FC<{ collection: PrivateApplicationColl
       setFiles(rows);
       setReviewedIds([]);
       onCount?.(rows.filter(file => file.category === 'property_document').length);
-    } catch (e: any) { setError(e?.message || 'Private documents load nahi hue.'); }
+    } catch (e: any) { console.warn('Private document list request failed:', e); setError('Private documents could not be loaded right now. Please try again later.'); }
     finally { setLoading(false); }
   };
   useEffect(() => { void load(); return () => { if (preview?.url) URL.revokeObjectURL(preview.url); }; }, [collection, applicationId]);
@@ -28,7 +28,7 @@ export const PrivateDriveEvidence: React.FC<{ collection: PrivateApplicationColl
       const url = URL.createObjectURL(blob);
       setPreview({ file, url });
       setReviewedIds(current => current.includes(file.id) ? current : [...current, file.id]);
-    } catch (e: any) { setError(e?.message || 'Document open nahi hua.'); }
+    } catch (e: any) { console.warn('Private document preview request failed:', e); setError('This document could not be opened right now. Please try again later.'); }
     finally { setOpening(''); }
   };
   const reviewableFiles = files.filter(file => file.category === 'property_document');

@@ -16,6 +16,23 @@ import {
 } from 'firebase/auth';
 import { auth, googleProvider, checkFirebaseDiagnostics } from '../lib/firebase';
 
+// Never show raw Firebase/provider errors to customers or property owners.
+function getSafeAuthErrorMessage(error: any, fallback: string): string {
+  const code = typeof error?.code === 'string' ? error.code : '';
+  if (code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/user-not-found') {
+    return 'Email or password is incorrect. Please check your details or use Forgot Password.';
+  }
+  if (code === 'auth/too-many-requests') {
+    return 'Too many sign-in attempts. Access has been temporarily limited for security. Please wait and try again later.';
+  }
+  if (code === 'auth/invalid-email') return 'Please enter a valid email address.';
+  if (code === 'auth/email-already-in-use') return 'An account may already exist with this email. Please sign in or use Forgot Password.';
+  if (code === 'auth/weak-password') return 'Please choose a stronger password with at least 6 characters.';
+  if (code === 'auth/popup-closed-by-user') return 'Sign-in was cancelled. You can try again whenever you are ready.';
+  if (code === 'auth/network-request-failed') return 'A connection problem prevented sign-in. Check your internet connection and try again.';
+  return fallback;
+}
+
 interface AuthModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -137,10 +154,10 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           return;
         } catch (redirectError: any) {
           console.warn('Google redirect failed:', redirectError);
-          setErrorMessage(redirectError?.message || 'Google sign-in could not be completed.');
+          setErrorMessage(getSafeAuthErrorMessage(redirectError, 'Google sign-in could not be completed. Please try again later.'));
         }
       } else {
-        setErrorMessage(err?.message || 'Google sign-in could not be completed.');
+        setErrorMessage(getSafeAuthErrorMessage(err, 'Google sign-in could not be completed. Please try again later.'));
       }
     } finally {
       setIsLoading(false);
@@ -204,7 +221,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       onClose();
     } catch (err: any) {
       console.error('Registration error:', err);
-      setErrorMessage(err?.message || 'Registration failed. Please try again.');
+      setErrorMessage(getSafeAuthErrorMessage(err, 'We could not create your account right now. Please try again later.'));
     } finally {
       setIsLoading(false);
     }
@@ -267,13 +284,13 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     } catch (err: any) {
       console.error('Login error code:', err?.code || err);
       if (err?.code === 'auth/invalid-credential' || err?.code === 'auth/wrong-password' || err?.code === 'auth/user-not-found') {
-        setErrorMessage('Email/password did not match an existing account. Check the email and password, or use Forgot Password to reset it. If you are new to MyThikana, choose Sign Up to create an account.');
+        setErrorMessage(getSafeAuthErrorMessage(err, 'Sign-in could not be completed. Please check your details and try again.'));
       } else if (err?.code === 'auth/too-many-requests') {
-        setErrorMessage('Too many sign-in attempts. Please wait a while and try again, or reset your password.');
+        setErrorMessage(getSafeAuthErrorMessage(err, 'Too many sign-in attempts. Please wait and try again later.'));
       } else if (err?.code === 'auth/invalid-email') {
-        setErrorMessage('Please enter a valid email address.');
+        setErrorMessage(getSafeAuthErrorMessage(err, 'Please enter a valid email address.'));
       } else {
-        setErrorMessage(err?.message || 'Login failed. Please try again.');
+        setErrorMessage(getSafeAuthErrorMessage(err, 'Sign-in could not be completed. Please try again later.'));
       }
     } finally {
       setIsLoading(false);
@@ -300,7 +317,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       await sendPasswordResetEmail(auth, resetEmail.trim());
       setSuccessMessage('If an account exists for this email, Firebase has sent a secure password-reset link. Open that email and follow the instructions.');
     } catch (err: any) {
-      setErrorMessage(err?.message || 'Password reset request failed.');
+      setErrorMessage(getSafeAuthErrorMessage(err, 'Password reset could not be completed. If the email is valid, try again later.'));
     } finally {
       setIsLoading(false);
     }

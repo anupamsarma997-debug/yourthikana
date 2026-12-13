@@ -428,7 +428,7 @@ class DataStore {
             publishPropertySources();
           },
           (err) => {
-            this.firestoreError = err?.message || String(err);
+            this.firestoreError = 'A temporary service issue prevented this action. Please try again later.';
             console.warn('Firestore public properties query notice:', this.firestoreError);
             this.notify(false);
           }
@@ -499,7 +499,7 @@ class DataStore {
                   publishPropertySources();
                 },
                 (err) => {
-                  this.firestoreError = err?.message || String(err);
+                  this.firestoreError = 'A temporary service issue prevented this action. Please try again later.';
                   console.warn('Firestore admin properties sync notice:', this.firestoreError);
                   this.notify(false);
                 }
@@ -577,7 +577,7 @@ class DataStore {
       });
     } catch (err: any) {
       console.error('Firebase listeners setup error:', err);
-      this.firestoreError = err?.message || String(err);
+      this.firestoreError = 'A temporary service issue prevented this action. Please try again later.';
     }
   }
 
@@ -1013,7 +1013,7 @@ class DataStore {
       this.notify();
       return { success: true, message: `User status changed to ${status}.` };
     } catch (error: any) {
-      this.firestoreError = error?.message || String(error);
+      this.firestoreError = 'A temporary service issue prevented this action. Please try again later.';
       return { success: false, message: 'Database rejected the user status change. No local change was made.' };
     }
   }
@@ -1166,9 +1166,9 @@ class DataStore {
         transaction.set(propertyRef, sanitizeForFirestore(newProp));
       });
     } catch (err: any) {
-      this.firestoreError = err?.message || String(err);
+      this.firestoreError = 'A temporary service issue prevented this action. Please try again later.';
       if (err?.message?.startsWith('DUPLICATE_PROPERTY:')) {
-        throw new Error(err.message);
+        throw new Error('This property already appears on MyThikana. Duplicate listings are not allowed.');
       }
       const code = err?.code || 'unknown';
       const detail = err?.message || String(err);
@@ -1237,7 +1237,7 @@ class DataStore {
       try {
         await setDoc(doc(db, 'properties', id), sanitizeForFirestore(updatedProp), { merge: true });
       } catch (err: any) {
-        this.firestoreError = err?.message || String(err);
+        this.firestoreError = 'A temporary service issue prevented this action. Please try again later.';
         return { success: false, status: 403, message: 'Property update was rejected by the secure database. No local success was recorded.' };
       }
     }
@@ -1321,7 +1321,7 @@ class DataStore {
       this.notify();
       return { success: true, message: `"${prop.title}" status changed to ${status}.` };
     } catch (err: any) {
-      this.firestoreError = err?.message || String(err);
+      this.firestoreError = 'A temporary service issue prevented this action. Please try again later.';
       this.notify();
       return { success: false, message: `Database rejected this change: ${err?.code || err?.message || 'unknown Firestore error'}. The listing was not updated.` };
     }
@@ -1334,7 +1334,7 @@ class DataStore {
       if (db) {
         setDoc(doc(db, 'properties', id), { status: prop.status }, { merge: true }).catch((err) => {
           console.error('Firestore togglePropertyStatus error:', err);
-          this.firestoreError = err?.message || String(err);
+          this.firestoreError = 'A temporary service issue prevented this action. Please try again later.';
           this.notify();
         });
       }
@@ -1484,7 +1484,7 @@ class DataStore {
     };
     if (db) {
       setDoc(doc(db, 'rooms', newRoom.id), sanitizeForFirestore(newRoom)).catch((err) => {
-        this.firestoreError = err?.message || String(err);
+        this.firestoreError = 'A temporary service issue prevented this action. Please try again later.';
         console.error('Firestore addRoom rejected:', err);
         this.notify();
       });
@@ -1587,7 +1587,7 @@ class DataStore {
       setDoc(doc(db, 'banners', newBanner.id), sanitizeForFirestore(newBanner))
         .catch(error => {
           this.banners = this.banners.filter(item => item.id !== newBanner.id);
-          this.firestoreError = error?.message || String(error);
+          this.firestoreError = 'A temporary service issue prevented this action. Please try again later.';
           this.notify();
           console.error('Firestore addBanner failed:', error);
         });
@@ -1603,7 +1603,7 @@ class DataStore {
       this.notify();
       if (db) setDoc(doc(db, 'banners', id), { isActive: nextStatus }, { merge: true })
         .catch(error => {
-          this.firestoreError = error?.message || String(error);
+          this.firestoreError = 'A temporary service issue prevented this action. Please try again later.';
           this.notify();
           console.error('Firestore toggleBannerStatus failed:', error);
         });
@@ -1617,7 +1617,7 @@ class DataStore {
       this.notify();
       if (db) setDoc(doc(db, 'banners', id), sanitizeForFirestore(updates), { merge: true })
         .catch(error => {
-          this.firestoreError = error?.message || String(error);
+          this.firestoreError = 'A temporary service issue prevented this action. Please try again later.';
           this.notify();
           console.error('Firestore updateBanner failed:', error);
         });
@@ -1628,7 +1628,7 @@ class DataStore {
     this.banners = this.banners.filter((b) => b.id !== id);
     this.notify();
     if (db) deleteDoc(doc(db, 'banners', id)).catch(error => {
-      this.firestoreError = error?.message || String(error);
+      this.firestoreError = 'A temporary service issue prevented this action. Please try again later.';
       this.notify();
       console.error('Firestore deleteBanner failed:', error);
     });

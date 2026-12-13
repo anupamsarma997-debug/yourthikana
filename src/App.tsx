@@ -97,8 +97,8 @@ export function App() {
       } catch (error: any) {
         processedUids.delete(firebaseUser.uid);
         if (!active) return;
-        const detail = `${error?.code || 'auth/profile-restore-error'}: ${error?.message || 'Could not restore your signed-in profile.'}`;
-        setAuthDiagnostic(detail);
+        console.warn('Private profile restoration failed:', error);
+        setAuthDiagnostic('We could not restore your signed-in session. Please sign in again or contact support if this continues.');
         setIsAuthOpen(false);
       }
     };
@@ -137,7 +137,7 @@ export function App() {
           // Storage may be unavailable; avoid showing a false error.
         }
         if (wasAwaitingGoogleRedirect) {
-          setAuthDiagnostic('auth/redirect-no-user: Google returned to MyThikana, but Firebase did not provide a signed-in account. Please try Google Sign-In again. If it repeats, share this exact message with support.');
+          setAuthDiagnostic('Google sign-in could not be completed. Please try again.');
           setIsAuthOpen(false);
         }
       })
@@ -148,8 +148,8 @@ export function App() {
         } catch {
           // Ignore unavailable session storage.
         }
-        const detail = `${error?.code || 'auth/redirect-result-error'}: ${error?.message || 'Google redirect could not be completed.'}`;
-        setAuthDiagnostic(detail);
+        console.warn('Private Google redirect processing failed:', error);
+        setAuthDiagnostic('Google sign-in could not be completed. Please try again.');
         setIsAuthOpen(false);
       });
 
@@ -353,7 +353,8 @@ export function App() {
       try {
         user = await store.loadFirebaseUserProfile(firebaseUser.uid);
       } catch (error: any) {
-        store.firestoreError = error?.message || 'Could not load your account profile.';
+        console.warn('Private account profile load failed:', error);
+        store.firestoreError = 'A temporary service issue prevented this action. Please try again later.';
       }
     }
 
@@ -364,12 +365,12 @@ export function App() {
     }
 
     if (!user) {
-      store.firestoreError = 'You are signed in, but your YourThikana profile could not be loaded. Please refresh once or contact support; do not create another account.';
+      store.firestoreError = 'Your account could not be loaded right now. Please refresh once or contact support if this continues.';
       return;
     }
 
     if (user.role !== 'owner' && user.role !== 'admin') {
-      store.firestoreError = 'This account is not registered as a host account. Please contact support.';
+      store.firestoreError = 'This account does not have property-owner access. Please contact support if you believe this is a mistake.';
       return;
     }
 
@@ -428,7 +429,7 @@ export function App() {
 
         {authDiagnostic && (
           <div className="bg-red-50 dark:bg-red-950/80 border-b border-red-200 dark:border-red-800 text-red-900 dark:text-red-100 px-4 py-3 text-xs sm:text-sm font-medium flex items-start justify-between gap-3" role="alert">
-            <div className="min-w-0"><strong>Google Sign-In diagnostic:</strong> <span className="break-words">{authDiagnostic}</span></div>
+            <div className="min-w-0"><strong>Sign-in notice:</strong> <span className="break-words">{authDiagnostic}</span></div>
             <button onClick={() => setAuthDiagnostic('')} className="underline shrink-0">Dismiss</button>
           </div>
         )}

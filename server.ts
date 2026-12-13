@@ -181,8 +181,14 @@ async function configureServer() {
       if (!file.id) return res.status(502).json({ error: 'Drive did not return a file reference.' });
       return res.status(201).json({ fileId: file.id, name: file.name, mimeType: file.mimeType, size: file.size });
     } catch (error: any) {
-      const message = error?.message || 'Private upload failed.';
-      return res.status(/session|account|sign-in|invalid/i.test(message) ? 401 : 503).json({ error: message });
+      // Keep credential, OAuth, and provider details in server logs only.
+      console.error('Private document upload request failed:', error?.message || error);
+      const message = String(error?.message || '');
+      return res.status(/session|account|sign-in|invalid/i.test(message) ? 401 : 503).json({
+        error: /session|account|sign-in|invalid/i.test(message)
+          ? 'Your session could not be verified. Please sign in again.'
+          : 'The document could not be uploaded right now. Please try again later.',
+      });
     }
   });
 
@@ -205,7 +211,10 @@ async function configureServer() {
       if (!response.ok) return res.status(502).json({ error: 'Private evidence list is unavailable.' });
       const result = await response.json() as { files?: Array<{ id: string; name: string; mimeType: string; size?: string; createdTime?: string; appProperties?: Record<string,string> }> };
       return res.json({ files: (result.files || []).map(file => ({ id: file.id, name: file.name, mimeType: file.mimeType, size: file.size, createdTime: file.createdTime, category: file.appProperties?.category })) });
-    } catch (error: any) { return res.status(401).json({ error: error?.message || 'Admin authentication failed.' }); }
+    } catch (error: any) {
+      console.error('Private evidence list request failed:', error?.message || error);
+      return res.status(401).json({ error: 'Administrator access could not be verified. Please sign in again.' });
+    }
   });
 
   app.get('/api/private-documents/:fileId', async (req, res) => {
@@ -227,7 +236,10 @@ async function configureServer() {
       res.setHeader('Cache-Control', 'private, no-store');
       const bytes = Buffer.from(await download.arrayBuffer());
       return res.send(bytes);
-    } catch (error: any) { return res.status(401).json({ error: error?.message || 'Admin authentication failed.' }); }
+    } catch (error: any) {
+      console.error('Private evidence preview request failed:', error?.message || error);
+      return res.status(401).json({ error: 'Administrator access could not be verified. Please sign in again.' });
+    }
   });
 
   // Health API

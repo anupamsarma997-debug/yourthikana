@@ -275,16 +275,16 @@ export const Navbar: React.FC<NavbarProps> = ({
                   </button>
                 </div>
               ) : !isAuthReady ? (
-                <span className="min-h-11 inline-flex items-center px-3 text-xs font-semibold text-slate-500" role="status" aria-live="polite">
-                  Restoring…
+                <span className="sr-only" role="status" aria-live="polite">
+                  Checking account…
                 </span>
               ) : firebaseSignedIn ? (
                 <button
                   onClick={onOpenAuth}
-                  title="Firebase session is active, but the MyThikana profile could not be loaded."
-                  className="min-h-11 whitespace-nowrap text-[11px] font-bold bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-200 px-3 py-2 rounded-xl"
+                  aria-label="Open account"
+                  className="min-h-11 whitespace-nowrap text-xs font-bold bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-3 sm:px-3.5 py-2 rounded-xl hover:opacity-90 transition-all shadow-sm"
                 >
-                  Session Active
+                  Account
                 </button>
               ) : (
                 <button

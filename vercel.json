@@ -397,5 +397,11 @@
       "schedule": "0 0 * * *"
     }
   ],
-  "redirects": []
+  "redirects": [
+    {
+      "source": "/seo-pages/assam.html",
+      "destination": "/assam-guide",
+      "permanent": true
+    }
+  ]
 }

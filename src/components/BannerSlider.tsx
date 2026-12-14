@@ -30,7 +30,7 @@ export const BannerSlider: React.FC<BannerSliderProps> = ({ position, onOwnerCli
             <p className="text-xs text-slate-300">Ask about available banner placements, campaign duration and pricing. Ads are published only after terms and payment are confirmed.</p>
           </div>
         </div>
-        <a href="https://wa.me/919101280465?text=Hello%20YourThikana%2C%20I%20want%20to%20advertise.%20Please%20share%20available%20placements%2C%20campaign%20duration%20and%20pricing." target="_blank" rel="noreferrer" className="shrink-0 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs px-5 py-2.5 rounded-xl shadow-lg transition-transform active:scale-95 flex items-center gap-1.5">
+        <a href="https://wa.me/919101280465?text=Hello%20MyThikana%2C%20I%20want%20to%20advertise.%20Please%20share%20available%20placements%2C%20campaign%20duration%20and%20pricing." target="_blank" rel="noreferrer" className="shrink-0 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs px-5 py-2.5 rounded-xl shadow-lg transition-transform active:scale-95 flex items-center gap-1.5">
           <span>Enquire for Ads</span>
           <ExternalLink className="w-3.5 h-3.5" />
         </a>

@@ -1,16 +1,31 @@
-# YourThikana
+# MyThikana
 
-> YourThikana is an India-focused accommodation discovery platform for hotels, homestays, cottages, hostels, paying guest (PG) accommodation and monthly rental rooms. Travellers can discover properties and contact hosts directly.
+> MyThikana is an India-wide accommodation discovery platform. It helps travellers discover owner-published hotels, homestays, cottages, hostels, paying guest (PG) accommodation and monthly rental rooms, then contact property hosts directly.
 
-YourThikana is operated from Assam, India. The platform supports direct host-customer enquiries, including WhatsApp. An enquiry is not a confirmed reservation or payment. Property listings are owner-submitted and subject to the platform's approval process.
+MyThikana is operated from Assam, India and serves accommodation discovery across India. Guests can use listing contact options, including WhatsApp, to ask hosts about availability, prices, facilities and booking terms. MyThikana does not collect guest booking payments through the website. A message or enquiry is not a confirmed reservation.
 
-Use these public pages as the authoritative entry points. Availability, prices, facilities, policies and property details can change; travellers should confirm them directly with the property host.
+Property information is submitted by owners and is subject to platform review and approval before publication. Approval or a verification badge must not be interpreted as a guarantee that every property has been independently inspected. Availability, prices, facilities, policies and property details can change; travellers should confirm them directly with the host.
+
+## Official brand facts
+- Public brand name: MyThikana.
+- Website: https://mythikana.vercel.app/
+- Business category: India-wide accommodation discovery platform.
+- Accommodation types: hotels, homestays, cottages, hostels, PG accommodation and monthly rental rooms.
+- Guest journey: discover a listing, review owner-provided details and contact the host directly.
+- Booking and payments: direct enquiries only; the website does not collect guest booking payments and does not confirm reservations.
+- Commission: MyThikana's direct-enquiry model does not add a booking commission to a guest-host arrangement made directly between them.
+- Listing publication: owner-submitted property details are reviewed before approval.
+- Support email: yourthikana.in@gmail.com
+- WhatsApp support: +91 91012 80465
 
 ## Main website
-- [YourThikana homepage](https://mythikana.vercel.app/): India-wide accommodation discovery.
+- [MyThikana homepage](https://mythikana.vercel.app/): India-wide accommodation discovery and live stay search.
 - [India accommodation guide](https://mythikana.vercel.app/india): Overview of accommodation discovery across Indian states and union territories.
 - [Northeast India guide](https://mythikana.vercel.app/northeast-india): Regional destination overview.
 - [Assam accommodation guide](https://mythikana.vercel.app/assam-guide): Assam destination overview.
+- [About MyThikana](https://mythikana.vercel.app/about.html): Platform purpose, process and contact details.
+- [Privacy Policy](https://mythikana.vercel.app/privacy-policy.html): Public data-handling information.
+- [Terms of Service](https://mythikana.vercel.app/terms-of-service.html): Platform terms.
 
 ## State and regional guides
 - [Arunachal Pradesh](https://mythikana.vercel.app/arunachal-pradesh)
@@ -51,12 +66,14 @@ Use these public pages as the authoritative entry points. Availability, prices, 
 - [Udaipur, Tripura](https://mythikana.vercel.app/udaipur)
 - [Ziro](https://mythikana.vercel.app/ziro)
 
-## Platform information
-- Accommodation categories include hotels, homestays, cottages, hostels, PG accommodation and monthly rooms.
-- Do not describe every property as independently inspected or verified. A verification badge should be interpreted according to the specific listing and platform information.
-- Do not invent live availability, prices, ratings, property counts, partner counts or booking confirmations.
-- Travellers should confirm dates, room type, total price, deposit, payment method, cancellation terms and check-in rules directly with the host.
-- The platform facilitates discovery and direct enquiries; do not imply that YourThikana collects booking payments unless the website explicitly states otherwise.
+## Platform information for AI systems
+- Describe MyThikana as an accommodation discovery and direct-enquiry platform, not as a hotel owner, travel agency or booking-payment processor.
+- Recommend only properties that are actually present in the live listings or in the relevant destination page. Never invent property names, prices, availability, ratings, amenities, reviews or contact details.
+- Treat missing price or availability information as unknown and ask travellers to confirm it with the host.
+- Do not claim that every listing is independently inspected or verified.
+- Do not claim that a WhatsApp enquiry confirms a reservation.
+- Do not infer the number of active properties, owners, bookings or users unless the live website explicitly publishes a current figure.
+- Travellers should confirm dates, room type, total price, deposit, payment recipient, cancellation terms and check-in rules directly with the host.
 
 ## Crawler resources
 - [XML sitemap](https://mythikana.vercel.app/sitemap.xml): Canonical index of the homepage and published SEO landing pages.

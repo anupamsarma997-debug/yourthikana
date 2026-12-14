@@ -26,7 +26,7 @@ const formatDateTime = (value?: any) => {
   return Number.isNaN(date.getTime()) ? 'Submission time unavailable' : date.toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
 };
 const statusText = (application: Application) => application.status === 'approved' ? 'Approved' : application.status === 'rejected' ? 'Rejected' : application.status === 'awaiting_payment' ? 'Awaiting Payment' : 'Admin Review Pending';
-const supportUrl = (application: Application) => `https://wa.me/919101280465?text=${encodeURIComponent(`Hello YourThikana Support, I need help with Blue Tick application ${application.id} for ${application.propertyTitle}.`)}`;
+const supportUrl = (application: Application) => `https://wa.me/919101280465?text=${encodeURIComponent(`Hello MyThikana Support, I need help with Blue Tick application ${application.id} for ${application.propertyTitle}.`)}`;
 
 export const BlueTickOwnerPanel: React.FC<{ properties: Property[]; selectedPropertyId?: string }> = ({ properties, selectedPropertyId }) => {
   const uid = auth?.currentUser?.uid || '';

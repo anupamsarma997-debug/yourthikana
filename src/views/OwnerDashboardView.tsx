@@ -1329,7 +1329,7 @@ export const OwnerDashboardView: React.FC<OwnerDashboardViewProps> = ({
       {activeTab === 'subscriptions' && (
         <div className="space-y-5">
           <div className="max-w-2xl space-y-2">
-            <h3 className="text-xl font-black text-slate-900 dark:text-white">YourThikana Revenue & Services</h3>
+            <h3 className="text-xl font-black text-slate-900 dark:text-white">MyThikana Revenue & Services</h3>
             <p className="text-sm text-slate-600 dark:text-slate-300">Har service alag hai. Monthly platform subscription per property hai; Blue Tick aur Search Boost ismein included nahi hain.</p>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -1463,7 +1463,7 @@ export const OwnerDashboardView: React.FC<OwnerDashboardViewProps> = ({
                   <span className="rounded-full bg-emerald-600 px-3 py-1 text-xs font-black text-white">1 YEAR FREE</span>
                   <span className="text-sm font-extrabold text-emerald-900 dark:text-emerald-200">No platform subscription fee for 12 months</span>
                 </div>
-                <p className="mt-1 text-[11px] leading-5 text-emerald-800 dark:text-emerald-300">The free period starts only after YourThikana admin approves your property and makes the listing live.</p>
+                <p className="mt-1 text-[11px] leading-5 text-emerald-800 dark:text-emerald-300">The free period starts only after MyThikana admin approves your property and makes the listing live.</p>
               </div>
 
               {formError && (
@@ -1477,7 +1477,7 @@ export const OwnerDashboardView: React.FC<OwnerDashboardViewProps> = ({
                 <label htmlFor="property-proof-documents" className="flex items-center gap-2 text-xs font-extrabold text-slate-800 dark:text-slate-100">
                   <Upload className="h-4 w-4 text-emerald-600" /> Property Verification Documents <span className="text-rose-500">*</span>
                 </label>
-                <p className="mt-1 text-[11px] leading-5 text-slate-600 dark:text-slate-300">Select an electricity bill, property tax receipt, trade licence, hotel registration, police verification or owner authorisation proof. Files upload to a private Google Drive folder and only the verified YourThikana Admin can view or download them. Hide personal ID numbers where possible.</p>
+                <p className="mt-1 text-[11px] leading-5 text-slate-600 dark:text-slate-300">Select an electricity bill, property tax receipt, trade licence, hotel registration, police verification or owner authorisation proof. Files upload to a private Google Drive folder and only the verified MyThikana Admin can view or download them. Hide personal ID numbers where possible.</p>
                 <input id="property-proof-documents" type="file" multiple accept="image/jpeg,image/png,image/webp,application/pdf"
                   disabled={Boolean(editingPropertyId && !properties.some(property => property.id === editingPropertyId && ['pending', 'rejected'].includes(property.status)))}
                   onChange={event => setPropertyDocumentFiles(Array.from(event.target.files || []))}

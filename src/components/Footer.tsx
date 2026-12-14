@@ -90,7 +90,7 @@ export const Footer: React.FC<FooterProps> = ({ onRoleChange, onOpenAddProperty 
               <li>Platform Subscription: First 1 year free, then ₹1,000/property/month</li>
               <li className="text-blue-400 font-medium">Blue Tick Verification: ₹500 one-time</li>
               <li className="text-amber-400 font-medium">⭐ Search Boost Placement: ₹500/month</li>
-              <li><a href="https://wa.me/919101280465?text=Hello%20YourThikana%2C%20I%20want%20to%20advertise%20my%20business.%20Please%20share%20available%20placements%20and%20pricing." target="_blank" rel="noreferrer" className="text-emerald-400 hover:underline">Banner Ads: Request a quote on WhatsApp</a></li>
+              <li><a href="https://wa.me/919101280465?text=Hello%20MyThikana%2C%20I%20want%20to%20advertise%20my%20business.%20Please%20share%20available%20placements%20and%20pricing." target="_blank" rel="noreferrer" className="text-emerald-400 hover:underline">Banner Ads: Request a quote on WhatsApp</a></li>
             </ul>
           </div>
 

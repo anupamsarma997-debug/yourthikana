@@ -105,7 +105,7 @@ export const AdminDashboardView: React.FC = () => {
   // Banner Form State
   const [isBannerModalOpen, setIsBannerModalOpen] = useState(false);
   const [bannerTitle, setBannerTitle] = useState('Promote Your Homestay with THIKANA Ads');
-  const [bannerSubtitle, setBannerSubtitle] = useState('Promote your travel-related business to people exploring stays on YourThikana.');
+  const [bannerSubtitle, setBannerSubtitle] = useState('Promote your travel-related business to people exploring stays on MyThikana.');
   const [bannerImageUrl, setBannerImageUrl] = useState('');
   const [bannerTargetUrl, setBannerTargetUrl] = useState('https://mythikana.vercel.app/');
   const [bannerCtaText, setBannerCtaText] = useState('Advertise Now');

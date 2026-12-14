@@ -77,7 +77,7 @@ export const BlueTickAdminPanel: React.FC = () => {
           createdAt: approvedAt.toISOString(),
         });
       } else {
-        batch.update(applicationRef, { status: 'rejected', reviewNote: 'Application not approved. Please contact YourThikana support for clarification.', reviewedBy: auth.currentUser.uid, reviewedAt: new Date().toISOString() });
+        batch.update(applicationRef, { status: 'rejected', reviewNote: 'Application not approved. Please contact MyThikana support for clarification.', reviewedBy: auth.currentUser.uid, reviewedAt: new Date().toISOString() });
       }
       await batch.commit();
       setMessage(action === 'approve' ? 'Payment and property proof approved. One-time ₹500 Blue Tick verification activated.' : 'Application rejected.');

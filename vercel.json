@@ -329,8 +329,12 @@
       "destination": "/seo-pages/northeast-india.html"
     },
     {
+      "source": "/assam-guide",
+      "destination": "/seo-pages/assam-guide.html"
+    },
+    {
       "source": "/assam",
-      "destination": "/seo-pages/assam.html"
+      "destination": "/index.html"
     },
     {
       "source": "/(.*)",
@@ -393,11 +397,5 @@
       "schedule": "0 0 * * *"
     }
   ],
-  "redirects": [
-    {
-      "source": "/assam-guide",
-      "destination": "/assam",
-      "permanent": true
-    }
-  ]
+  "redirects": []
 }

@@ -201,7 +201,9 @@ export function App() {
 
     // City landing routes must not advertise the homepage as their canonical URL.
     const path = window.location.pathname.replace(/\/+$/, '') || '/';
-    const canonicalUrl = `${window.location.origin}${path}`;
+    // /assam is a legacy homepage alias; the dedicated Assam guide lives at /assam-guide.
+    const canonicalPath = path.toLowerCase() === '/assam' ? '/' : path;
+    const canonicalUrl = `${window.location.origin}${canonicalPath}`;
     let canonical = document.querySelector('link[rel="canonical"]') as HTMLLinkElement | null;
     if (!canonical) {
       canonical = document.createElement('link');

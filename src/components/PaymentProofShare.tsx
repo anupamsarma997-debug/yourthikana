@@ -27,7 +27,7 @@ export const PaymentProofShare: React.FC<Props> = ({
   const validUtr = /^[A-Za-z0-9-]{8,30}$/.test(utr.trim());
   const validFile = !!file && ['image/jpeg', 'image/png', 'image/webp'].includes(file.type) && file.size > 0 && file.size <= 4 * 1024 * 1024;
   const encodedQuery = new URLSearchParams({
-    pa: UPI_ID, pn: 'YourThikana', am: String(amount), cu: 'INR',
+    pa: UPI_ID, pn: 'MyThikana', am: String(amount), cu: 'INR',
     tn: `${title} - ${propertyTitle}`,
   }).toString();
   const upiIntent = `intent://pay?${encodedQuery}#Intent;scheme=upi;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;end`;
@@ -69,7 +69,7 @@ export const PaymentProofShare: React.FC<Props> = ({
         <input id={`payment-utr-${applicationId}`} value={utr} onChange={event => setUtr(event.target.value.replace(/\s/g, '').slice(0, 30))} disabled={disabled || busy} maxLength={30} placeholder="GPay / PhonePe se actual UTR dalein" className="min-h-12 w-full rounded-xl border border-[#3A4866] bg-[#0B1220] p-3 text-base text-white" />
         <button type="button" disabled={disabled || busy || !validFile || !validUtr} onClick={submitPayment} className="flex min-h-12 w-full items-center justify-center gap-2 rounded-[14px] bg-[#2563EB] px-4 py-3 text-sm font-extrabold text-white disabled:opacity-40">{busy ? 'Uploading…' : <><ShieldCheck className="h-4 w-4" />Upload Privately & Submit UTR</>}</button>
       </div>
-      <p className="text-xs leading-5 text-[#9AA7BD]">Only the verified YourThikana administrator can view or download this evidence. UTR is not payment confirmation; bank credit will be checked independently.</p>
+      <p className="text-xs leading-5 text-[#9AA7BD]">Only the verified MyThikana administrator can view or download this evidence. UTR is not payment confirmation; bank credit will be checked independently.</p>
       {message && <p role="status" aria-live="polite" className="break-words rounded-xl bg-[#30250F] p-3 text-sm text-[#FBBF24]">{message}</p>}
     </section>
   );

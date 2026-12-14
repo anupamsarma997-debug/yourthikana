@@ -21,7 +21,7 @@ type SearchBoostApplication = {
 
 type Screen = 'create' | 'payment' | 'status';
 const dateLabel = (value?: string) => value ? new Date(value).toLocaleDateString('en-IN') : '—';
-const supportLink = (application: SearchBoostApplication) => `https://wa.me/919101280465?text=${encodeURIComponent(`Hello YourThikana Support, please help with Search Boost request ${application.id} for ${application.propertyTitle}.`)}`;
+const supportLink = (application: SearchBoostApplication) => `https://wa.me/919101280465?text=${encodeURIComponent(`Hello MyThikana Support, please help with Search Boost request ${application.id} for ${application.propertyTitle}.`)}`;
 
 export const SearchBoostOwnerPanel: React.FC<{ properties: Property[]; selectedPropertyId?: string }> = ({ properties, selectedPropertyId }) => {
   const uid = auth?.currentUser?.uid || '';

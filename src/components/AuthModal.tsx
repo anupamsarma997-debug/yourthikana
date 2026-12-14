@@ -264,7 +264,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       );
       if (!matchedUser) {
         await signOut(auth);
-        throw new Error('Your Firebase account is valid, but its YourThikana profile is not available on this device. Please contact support before continuing.');
+        throw new Error('Your Firebase account is valid, but its MyThikana profile is not available on this device. Please contact support before continuing.');
       }
       const loggedInUser = matchedUser;
       store.setCurrentUserId(loggedInUser.id);

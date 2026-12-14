@@ -177,11 +177,11 @@ export function App() {
     const isCityRoute = window.location.pathname.replace(/\/+$/, '') !== '';
     const city = isCityRoute && selectedCity !== 'All Locations' ? selectedCity : '';
     const title = city
-      ? `${city} Hotels, Homestays, Hostels, PGs & Monthly Rooms | YourThikana`
-      : 'YourThikana | Hotels, Homestays, Hostels, PG & Monthly Rooms Across India';
+      ? `${city} Hotels, Homestays, Hostels, PGs & Monthly Rooms | MyThikana`
+      : 'MyThikana | Hotels, Homestays, Hostels, PG & Monthly Rooms Across India';
     const pageDescription = city
-      ? `Find hotels, homestays, hostels, PG accommodation, monthly rental rooms and cottages in ${city}. Explore available stays and contact hosts directly on WhatsApp with YourThikana.`
-      : 'Discover hotels, homestays, hostels, PG accommodation, monthly rental rooms and cottages across India. Contact property hosts directly on WhatsApp with YourThikana.';
+      ? `Find hotels, homestays, hostels, PG accommodation, monthly rental rooms and cottages in ${city}. Explore available stays and contact hosts directly on WhatsApp with MyThikana.`
+      : 'Discover hotels, homestays, hostels, PG accommodation, monthly rental rooms and cottages across India. Contact property hosts directly on WhatsApp with MyThikana.';
 
     document.title = title;
 
@@ -219,7 +219,7 @@ export function App() {
   const [selectedRoomForWhatsApp, setSelectedRoomForWhatsApp] = useState<RoomType | undefined>(undefined);
 
   // Keep in-app screens in browser history so Android/browser Back returns
-  // to the previous YourThikana screen instead of leaving the app immediately.
+  // to the previous MyThikana screen instead of leaving the app immediately.
   const skipHistoryPushRef = React.useRef(false);
   const lastHistoryKeyRef = React.useRef('');
   useEffect(() => {
@@ -457,7 +457,7 @@ export function App() {
 
         {/* Main Content Area */}
         <main id="stays" className="flex-1">
-          <Suspense fallback={<div className="min-h-40 flex items-center justify-center text-sm text-slate-600 dark:text-slate-300" role="status">Loading YourThikana…</div>}>
+          <Suspense fallback={<div className="min-h-40 flex items-center justify-center text-sm text-slate-600 dark:text-slate-300" role="status">Loading MyThikana…</div>}>
           {currentRole === 'customer' && (
             currentView === 'home' || !selectedProperty ? (
               <CustomerHomeView

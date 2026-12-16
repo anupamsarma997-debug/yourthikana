@@ -396,7 +396,7 @@ export const INITIAL_BANNERS: BannerAd[] = [
     targetUrl: '#owner-register',
     position: 'home',
     isActive: true,
-    ctaText: 'Join THIKANA @ ₹1000/mo',
+    ctaText: 'Join THIKANA @ ₹299/mo',
   },
   {
     id: 'banner_2',

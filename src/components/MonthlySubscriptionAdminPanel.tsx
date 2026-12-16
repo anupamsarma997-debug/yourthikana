@@ -54,7 +54,7 @@ export const MonthlySubscriptionAdminPanel: React.FC = () => {
   const verifyPayment = async (application: Application, approve: boolean) => {
     if (!db || !auth?.currentUser || !application.paymentUtr) return;
     if (approve && !paymentChecked[application.id]) {
-      setMessage('Private Drive screenshot check karke actual ₹1,000 bank/UPI credit independently confirm karein.');
+      setMessage('Private Drive screenshot check karke actual ₹299 bank/UPI credit independently confirm karein.');
       return;
     }
     setBusyId(application.id); setMessage('');
@@ -62,7 +62,7 @@ export const MonthlySubscriptionAdminPanel: React.FC = () => {
       await updateDoc(doc(db, 'subscriptionApplications', application.id), approve
         ? { paymentStatus: 'verified', paymentVerifiedAt: serverTimestamp(), paymentVerifiedBy: auth.currentUser.uid }
         : { status: 'rejected', paymentStatus: 'rejected', reviewNote: 'Payment credit could not be confirmed. Please upload a corrected screenshot and resubmit the UTR.', paymentReviewedAt: serverTimestamp(), paymentReviewedBy: auth.currentUser.uid });
-      setMessage(approve ? '₹1,000 bank credit verified. Final approval can now be completed.' : 'Payment rejected. Owner can resubmit a corrected UTR.');
+      setMessage(approve ? '₹299 bank credit verified. Final approval can now be completed.' : 'Payment rejected. Owner can resubmit a corrected UTR.');
     } catch (error: any) {
       console.error('Subscription payment review failed:', error);
       setMessage(error?.message || 'Payment review failed.');
@@ -91,14 +91,14 @@ export const MonthlySubscriptionAdminPanel: React.FC = () => {
       });
       batch.update(propertyRef, {
         status: 'active',
-        subscriptionStatus: 'active', subscriptionPlan: 'standard_1000', subscriptionPrice: 1000,
+        subscriptionStatus: 'active', subscriptionPlan: 'standard_299', subscriptionPrice: 299,
         subscriptionExpiresAt: nextExpiry, subscriptionExpiresAtTimestamp: Timestamp.fromDate(new Date(nextExpiry)), subscriptionExpiryDate: nextExpiry,
       });
       batch.set(doc(db, 'transactions', `subscription-${application.id}`), {
         id: `subscription-${application.id}`, ownerId: application.ownerUid,
         ownerName: property.ownerName || 'Property owner', propertyId: application.propertyId,
-        propertyName: application.propertyTitle, type: 'standard_1000',
-        planName: 'Monthly Platform Subscription', amount: 1000,
+        propertyName: application.propertyTitle, type: 'standard_299',
+        planName: 'Monthly Platform Subscription', amount: 299,
         date: now.toLocaleDateString('en-IN'), validUntil: nextExpiry, createdAt: now.toISOString(),
       });
       await batch.commit();
@@ -127,7 +127,7 @@ export const MonthlySubscriptionAdminPanel: React.FC = () => {
 
   return (
     <section className="space-y-4 rounded-3xl border border-emerald-200 bg-white p-5 shadow-md dark:border-emerald-900 dark:bg-slate-800">
-      <header className="flex items-center gap-3"><div className="rounded-xl bg-emerald-100 p-3 dark:bg-emerald-950"><CalendarClock className="h-6 w-6 text-emerald-700 dark:text-emerald-300" /></div><div><h2 className="text-lg font-black text-slate-900 dark:text-white">Monthly Subscription Review</h2><p className="text-xs text-slate-500">₹1,000 per property per calendar month · {reviewable.filter(a => a.status === 'pending').length} awaiting review</p></div></header>
+      <header className="flex items-center gap-3"><div className="rounded-xl bg-emerald-100 p-3 dark:bg-emerald-950"><CalendarClock className="h-6 w-6 text-emerald-700 dark:text-emerald-300" /></div><div><h2 className="text-lg font-black text-slate-900 dark:text-white">Monthly Subscription Review</h2><p className="text-xs text-slate-500">₹299 per property per calendar month · {reviewable.filter(a => a.status === 'pending').length} awaiting review</p></div></header>
       {message && <p role="status" aria-live="polite" className="rounded-xl bg-slate-50 p-3 text-xs dark:bg-slate-900">{message}</p>}
       {!reviewable.length && <p className="text-sm text-slate-500">No monthly subscription requests awaiting review.</p>}
       {reviewable.map(application => (
@@ -138,8 +138,8 @@ export const MonthlySubscriptionAdminPanel: React.FC = () => {
             <PrivateDriveEvidence collection="subscriptionApplications" applicationId={application.id} />
           </div>
           {(application.status === 'pending' || application.status === 'approved') && application.paymentStatus === 'pending' && <div className="space-y-2 rounded-xl bg-amber-50 p-3 dark:bg-amber-950/30">
-            <label className="flex items-start gap-2 text-xs font-semibold"><input type="checkbox" checked={!!paymentChecked[application.id]} onChange={event => setPaymentChecked(old => ({ ...old, [application.id]: event.target.checked }))} />I checked the private payment screenshot and independently confirmed ₹1,000 credit in bank/UPI.</label>
-            <div className="flex flex-wrap gap-2"><button type="button" disabled={busyId === application.id || !paymentChecked[application.id] || !application.paymentUtr} onClick={() => verifyPayment(application, true)} className="min-h-10 rounded-lg bg-emerald-600 px-3 text-xs font-bold text-white disabled:opacity-40">Confirm ₹1,000 bank credit</button><button type="button" disabled={busyId === application.id} onClick={() => verifyPayment(application, false)} className="min-h-10 rounded-lg bg-rose-600 px-3 text-xs font-bold text-white disabled:opacity-40">Reject payment</button></div>
+            <label className="flex items-start gap-2 text-xs font-semibold"><input type="checkbox" checked={!!paymentChecked[application.id]} onChange={event => setPaymentChecked(old => ({ ...old, [application.id]: event.target.checked }))} />I checked the private payment screenshot and independently confirmed ₹299 credit in bank/UPI.</label>
+            <div className="flex flex-wrap gap-2"><button type="button" disabled={busyId === application.id || !paymentChecked[application.id] || !application.paymentUtr} onClick={() => verifyPayment(application, true)} className="min-h-10 rounded-lg bg-emerald-600 px-3 text-xs font-bold text-white disabled:opacity-40">Confirm ₹299 bank credit</button><button type="button" disabled={busyId === application.id} onClick={() => verifyPayment(application, false)} className="min-h-10 rounded-lg bg-rose-600 px-3 text-xs font-bold text-white disabled:opacity-40">Reject payment</button></div>
           </div>}
           {application.status === 'pending' && application.paymentStatus === 'verified' && <div className="space-y-2 rounded-xl bg-emerald-50 p-3 dark:bg-emerald-950/30"><label className="flex items-start gap-2 text-xs font-semibold"><input type="checkbox" checked={!!proofChecked[application.id]} onChange={event => setProofChecked(old => ({ ...old, [application.id]: event.target.checked }))} />I checked the submitted application and property ownership details.</label><button type="button" disabled={busyId === application.id || !proofChecked[application.id]} onClick={() => approveSubscription(application)} className="min-h-11 w-full rounded-xl bg-emerald-600 px-3 text-sm font-extrabold text-white disabled:opacity-40"><CheckCircle2 className="mr-1 inline h-4 w-4" />Activate one paid month</button></div>}
           {application.status === 'pending' && <button type="button" disabled={busyId === application.id} onClick={() => rejectApplication(application)} className="min-h-10 rounded-lg bg-rose-600 px-3 text-xs font-bold text-white"><XCircle className="mr-1 inline h-4 w-4" />Reject application</button>}

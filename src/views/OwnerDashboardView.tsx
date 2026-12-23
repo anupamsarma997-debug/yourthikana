@@ -1288,7 +1288,7 @@ export const OwnerDashboardView: React.FC<OwnerDashboardViewProps> = ({
           <div className="text-center max-w-2xl mx-auto space-y-2">
             <h3 className="text-xl font-black text-slate-900 dark:text-white flex items-center justify-center gap-2">
               <QrCode className="w-6 h-6 text-emerald-500" />
-              <span>Smart QR Code & Referral Hub</span>
+              <span>Smart QR Code & Referral Diagram</span>
             </h3>
             <p className="text-xs text-slate-500 dark:text-slate-400">
               Download high-resolution QR codes for your homestay, print gate posters, and track scan conversion rates in real time. Reach 5 WhatsApp leads to unlock a <strong>FREE Top Search Boost</strong>!

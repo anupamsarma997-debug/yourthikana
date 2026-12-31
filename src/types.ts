@@ -81,7 +81,7 @@ export interface Property {
   verifiedUntil?: string;
   featuredUntil?: string; // Search Boost (₹500 per calendar month)
   status: 'active' | 'pending' | 'rejected' | 'hidden_expired' | 'blocked';
-  subscriptionPlan: 'standard_1000' | 'standard_1500' | 'none';
+  subscriptionPlan: 'standard_299' | 'standard_1000' | 'standard_1500' | 'none';
   subscriptionPrice: number;
   subscriptionExpiresAt: string;
   subscriptionExpiresAtTimestamp?: Timestamp;
@@ -141,7 +141,7 @@ export interface SubscriptionTransaction {
   ownerName: string;
   propertyId: string;
   propertyName: string;
-  type: 'standard_1000' | 'standard_1500' | 'verified_badge' | 'search_boost' | 'advertisement';
+  type: 'standard_299' | 'standard_1000' | 'standard_1500' | 'verified_badge' | 'search_boost' | 'advertisement';
   planName: string;
   title?: string;
   amount: number;

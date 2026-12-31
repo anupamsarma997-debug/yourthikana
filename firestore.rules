@@ -124,7 +124,7 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
-    // MONTHLY PLATFORM SUBSCRIPTION — ₹1,000 per active property per calendar month.
+    // MONTHLY PLATFORM SUBSCRIPTION — ₹299 per active property per calendar month.
     match /subscriptionApplications/{applicationId} {
       allow create: if signedIn() &&
         request.resource.data.keys().hasAll([

@@ -138,7 +138,7 @@ service cloud.firestore {
         request.resource.data.ownerUid == request.auth.uid &&
         request.resource.data.propertyId is string &&
         request.resource.data.propertyTitle is string &&
-        request.resource.data.amount == 1000 &&
+        request.resource.data.amount == 299 &&
         request.resource.data.status == 'awaiting_payment' &&
         request.resource.data.paymentStatus == 'pending' &&
         request.resource.data.paymentUtr == '' &&
